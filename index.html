@@ -294,6 +294,40 @@
         <div id="rekapPejabatWrapper" class="box mt-20">
           <div class="section-head">
             <div>
+              <!-- DAFTAR NOMINATIF PEJABAT & STAF (DICETAK SENDIRI) -->
+        <div id="daftarNominatifSection" class="box mt-20">
+          <div class="section-head">
+            <div>
+              <h3 style="margin:0;color:#6b1515;font-size:15px;">Daftar Nominatif Biro Infohan Setjen Kemhan</h3>
+              <p class="muted no-print">Mencakup seluruh Pejabat dan Staf (tidak termasuk dalam dokumen Perjanjian Kinerja).</p>
+            </div>
+            <div class="toolbar-right no-print">
+              <button type="button" id="btnCetakNominatif" class="btn btn-primary btn-sm">Cetak Daftar Nominatif</button>
+            </div>
+          </div>
+
+          <div id="nominatifPrintArea" class="nominatif-sheet">
+            <div class="nominatif-judul">
+              DAFTAR NOMINATIF PEJABAT DAN STAF<br />
+              BIRO INFORMASI PERTAHANAN SETJEN KEMHAN
+            </div>
+            <div class="table-wrap">
+              <table class="nominatif-table">
+                <thead>
+                  <tr>
+                    <th style="width:45px;text-align:center;">No.</th>
+                    <th style="width:22%;">Nama</th>
+                    <th style="width:20%;">Pangkat/Korps/Gol/Ruang</th>
+                    <th style="width:16%;">NIP/NRP</th>
+                    <th style="width:24%;">Jabatan / Keterangan Staf</th>
+                    <th style="width:18%;">Status / Unit</th>
+                  </tr>
+                </thead>
+                <tbody id="daftarNominatifBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
               <h3 style="margin:0;color:#6b1515;font-size:15px;">Data Jabatan & Personel</h3>
               <p class="muted no-print">Dapat diunduh langsung sebagai file Excel (.xlsx) atau file PDF (.pdf).</p>
             </div>
