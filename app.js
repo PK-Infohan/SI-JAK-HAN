@@ -196,6 +196,7 @@ let currentActiveDoc = null;
 const loginSection = document.getElementById("loginSection");
 const appShell = document.getElementById("appShell");
 const formSection = document.getElementById("formSection");
+const coverSection = document.getElementById("coverSection");
 const hasilSection = document.getElementById("hasilSection");
 const masterSection = document.getElementById("masterSection");
 const arsipSection = document.getElementById("arsipSection");
@@ -366,13 +367,18 @@ function initAppAfterLogin() {
   }
 
   refreshUnitDropdowns();
+  syncCoverFromForm();
   updateArsipCounter();
   showView("form");
 }
 
 function showView(view) {
-  [formSection, hasilSection, masterSection, arsipSection, usersSection].forEach(el => el.classList.add("hidden"));
+  [formSection, coverSection, hasilSection, masterSection, arsipSection, usersSection].forEach(el => el.classList.add("hidden"));
   if (view === "form") formSection.classList.remove("hidden");
+  if (view === "cover") {
+    syncCoverFromForm();
+    coverSection.classList.remove("hidden");
+  }
   if (view === "hasil") hasilSection.classList.remove("hidden");
   if (view === "master") {
     renderMasterTree();
@@ -398,6 +404,47 @@ function getVisibleArsip() {
 function updateArsipCounter() {
   document.getElementById("arsipCount").textContent = getVisibleArsip().length;
 }
+
+// ==========================================
+// COVER PK TERPISAH & CETAK SENDIRI
+// ==========================================
+function updateCoverPreview() {
+  const jenjang = document.getElementById("coverJenjangTeks").value.trim().toUpperCase() || "PEJABAT ESELON II, III DAN IV";
+  const unit = document.getElementById("coverUnitTeks").value.trim().toUpperCase() || "BIRO INFORMASI PERTAHANAN";
+  const tahun = document.getElementById("coverTahunTeks").value.trim() || "2027";
+  const tanggal = document.getElementById("coverTanggalTeks").value.trim() || "Jakarta, Januari 2027";
+
+  document.getElementById("coverDisplayJenjang").textContent = jenjang;
+  document.getElementById("coverDisplayUnit").textContent = unit;
+  document.getElementById("coverDisplayTahun").textContent = `TAHUN ${tahun}`;
+  document.getElementById("coverDisplayTanggal").textContent = tanggal;
+}
+
+function syncCoverFromForm() {
+  const unitDipilih = (selectEselon2?.options?.[selectEselon2.selectedIndex]?.text || "BIRO INFORMASI PERTAHANAN").toUpperCase();
+  const tahunDipilih = document.getElementById("tahunAnggaran")?.value.trim() || "2027";
+  const tanggalDipilih = document.getElementById("tempatTanggal")?.value.trim() || "Jakarta, Januari 2027";
+
+  document.getElementById("coverUnitTeks").value = unitDipilih;
+  document.getElementById("coverTahunTeks").value = tahunDipilih;
+  document.getElementById("coverTanggalTeks").value = tanggalDipilih;
+  updateCoverPreview();
+}
+
+["coverJenjangTeks", "coverUnitTeks", "coverTahunTeks", "coverTanggalTeks"].forEach(id => {
+  document.getElementById(id)?.addEventListener("input", updateCoverPreview);
+});
+
+document.getElementById("btnKeCover").addEventListener("click", () => showView("cover"));
+document.getElementById("btnSinkronCoverForm").addEventListener("click", syncCoverFromForm);
+
+document.getElementById("btnCetakCoverSaja").addEventListener("click", () => {
+  document.body.classList.add("printing-cover-only");
+  window.print();
+  setTimeout(() => {
+    document.body.classList.remove("printing-cover-only");
+  }, 500);
+});
 
 // ==========================================
 // DROPDOWN & OTOMASI PEJABAT DI FORM INPUT
@@ -768,7 +815,7 @@ function renderPerjanjianKinerja(data) {
       if (idx > 0) rowClasses.push("ind-sub-row");
       if (idx < inds.length - 1) rowClasses.push("ind-has-next");
 
-     lampiranRowsHtml += `
+      lampiranRowsHtml += `
         <tr class="${rowClasses.join(" ")}">
           ${idx === 0 ? `<td rowspan="${inds.length}" style="text-align:center;">${sasaranNo}.</td>` : ""}
           ${idx === 0 ? `<td rowspan="${inds.length}">${cleanSasaran}</td>` : ""}
@@ -814,7 +861,7 @@ function renderPerjanjianKinerja(data) {
     </div>
   `;
 
- const kegList = data.kegiatanAnggaranList || [];
+  const kegList = data.kegiatanAnggaranList || [];
   const rincianRowsHtml = kegList.length
     ? kegList.map((k, idx) => `
         <tr>
