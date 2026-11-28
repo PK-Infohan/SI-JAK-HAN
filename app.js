@@ -7,7 +7,7 @@ const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzX0lJ4554NyCUe
 const RECOVERY_CODE = "KEMHAN-PK-2026";
 
 // ==========================================
-// DATA AWAL ESELON I -> II -> III -> IV
+// DATA AWAL ESELON I -> II -> III -> IV (+ STAF)
 // ==========================================
 const DEFAULT_DB_PEJABAT = {
   eselon1List: [
@@ -20,6 +20,7 @@ const DEFAULT_DB_PEJABAT = {
       atasanJabatan: "Menteri Pertahanan Republik Indonesia",
       atasanNama: "",
       atasanPangkat: "",
+      stafList: [],
       eselon2List: [
         {
           id: "E2-INFOHAN",
@@ -27,6 +28,7 @@ const DEFAULT_DB_PEJABAT = {
           jabatanPimpinan: "Kepala Biro Informasi Pertahanan Setjen Kemhan",
           namaPejabat: "",
           pangkatNrpNip: "",
+          stafList: [],
           bagianList: [
             {
               id: "BAG-HUBMITRA",
@@ -34,27 +36,31 @@ const DEFAULT_DB_PEJABAT = {
               jabatanKabag: "Kepala Bagian Hubungan Kemitraan Biro Infohan Setjen Kemhan",
               namaKabag: "",
               pangkatKabag: "",
+              stafList: [],
               subbagList: [
                 {
                   id: "SUB-HUBMITRA-1",
                   namaSubbag: "Subbagian Hubungan Lembaga Pemerintah",
                   jabatanKasubbag: "Kasubbag Hubungan Lembaga Pemerintah Bag. Hubmitra Biro Infohan Setjen Kemhan",
                   namaPejabat: "",
-                  pangkatNrpNip: ""
+                  pangkatNrpNip: "",
+                  stafList: []
                 },
                 {
                   id: "SUB-HUBMITRA-2",
                   namaSubbag: "Subbagian Hubungan Lembaga Non Pemerintah",
                   jabatanKasubbag: "Kasubbag Hubungan Lembaga Non Pemerintah Bag. Hubmitra Biro Infohan Setjen Kemhan",
                   namaPejabat: "",
-                  pangkatNrpNip: ""
+                  pangkatNrpNip: "",
+                  stafList: []
                 },
                 {
                   id: "SUB-HUBMITRA-3",
                   namaSubbag: "Subbagian Tata Usaha Biro",
                   jabatanKasubbag: "Kasubbag Tata Usaha Biro Bag. Hubmitra Biro Infohan Setjen Kemhan",
                   namaPejabat: "",
-                  pangkatNrpNip: ""
+                  pangkatNrpNip: "",
+                  stafList: []
                 }
               ]
             },
@@ -64,27 +70,31 @@ const DEFAULT_DB_PEJABAT = {
               jabatanKabag: "Kepala Bagian Pemberitaan Biro Infohan Setjen Kemhan",
               namaKabag: "",
               pangkatKabag: "",
+              stafList: [],
               subbagList: [
                 {
                   id: "SUB-PEMBERITAAN-1",
                   namaSubbag: "Subbagian Produksi dan Dokumentasi",
                   jabatanKasubbag: "Kasubbag Produksi dan Dokumentasi Bag. Pemberitaan Biro Infohan Setjen Kemhan",
                   namaPejabat: "",
-                  pangkatNrpNip: ""
+                  pangkatNrpNip: "",
+                  stafList: []
                 },
                 {
                   id: "SUB-PEMBERITAAN-2",
                   namaSubbag: "Subbagian Peliputan dan Publikasi",
                   jabatanKasubbag: "Kasubbag Peliputan dan Publikasi Bag. Pemberitaan Biro Infohan Setjen Kemhan",
                   namaPejabat: "",
-                  pangkatNrpNip: ""
+                  pangkatNrpNip: "",
+                  stafList: []
                 },
                 {
                   id: "SUB-PEMBERITAAN-3",
                   namaSubbag: "Subbagian Hubungan Media Massa",
                   jabatanKasubbag: "Kasubbag Hubungan Media Massa Bag. Pemberitaan Biro Infohan Setjen Kemhan",
                   namaPejabat: "",
-                  pangkatNrpNip: ""
+                  pangkatNrpNip: "",
+                  stafList: []
                 }
               ]
             },
@@ -94,27 +104,31 @@ const DEFAULT_DB_PEJABAT = {
               jabatanKabag: "Kepala Bagian Opini Biro Infohan Setjen Kemhan",
               namaKabag: "",
               pangkatKabag: "",
+              stafList: [],
               subbagList: [
                 {
                   id: "SUB-OPINI-1",
                   namaSubbag: "Subbagian Penyiapan Opini",
                   jabatanKasubbag: "Kasubbag Penyiapan Opini Bag. Opini Biro Infohan Setjen Kemhan",
                   namaPejabat: "",
-                  pangkatNrpNip: ""
+                  pangkatNrpNip: "",
+                  stafList: []
                 },
                 {
                   id: "SUB-OPINI-2",
                   namaSubbag: "Subbagian Pembentukan Opini",
                   jabatanKasubbag: "Kasubbag Pembentukan Opini Bag. Opini Biro Infohan Setjen Kemhan",
                   namaPejabat: "",
-                  pangkatNrpNip: ""
+                  pangkatNrpNip: "",
+                  stafList: []
                 },
                 {
                   id: "SUB-OPINI-3",
                   namaSubbag: "Subbagian Opini Media Internet",
                   jabatanKasubbag: "Kasubbag Opini Media Internet Bag. Opini Biro Infohan Setjen Kemhan",
                   namaPejabat: "",
-                  pangkatNrpNip: ""
+                  pangkatNrpNip: "",
+                  stafList: []
                 }
               ]
             },
@@ -124,27 +138,31 @@ const DEFAULT_DB_PEJABAT = {
               jabatanKabag: "Kepala Bagian Informasi Publik dan Perpustakaan Biro Infohan Setjen Kemhan",
               namaKabag: "",
               pangkatKabag: "",
+              stafList: [],
               subbagList: [
                 {
                   id: "SUB-INFOPUBLIKTAKA-1",
                   namaSubbag: "Subbagian Pelayanan Informasi Publik",
                   jabatanKasubbag: "Kasubbag Pelayanan Informasi Publik Bag. Infopubliktaka Biro Infohan Setjen Kemhan",
                   namaPejabat: "",
-                  pangkatNrpNip: ""
+                  pangkatNrpNip: "",
+                  stafList: []
                 },
                 {
                   id: "SUB-INFOPUBLIKTAKA-2",
                   namaSubbag: "Subbagian Penerbitan dan Promosi",
                   jabatanKasubbag: "Kasubbag Penerbitan dan Promosi Bag. Infopubliktaka Biro Infohan Setjen Kemhan",
                   namaPejabat: "",
-                  pangkatNrpNip: ""
+                  pangkatNrpNip: "",
+                  stafList: []
                 },
                 {
                   id: "SUB-INFOPUBLIKTAKA-3",
                   namaSubbag: "Subbagian Perpustakaan",
                   jabatanKasubbag: "Kasubbag Perpustakaan Bag. Infopubliktaka Biro Infohan Setjen Kemhan",
                   namaPejabat: "",
-                  pangkatNrpNip: ""
+                  pangkatNrpNip: "",
+                  stafList: []
                 }
               ]
             }
@@ -186,7 +204,24 @@ function normalizeUsers(rawUsers) {
   return hasAdmin ? rawUsers : [structuredClone(DEFAULT_USERS[0]), ...rawUsers];
 }
 
-let dbPejabat = JSON.parse(localStorage.getItem(DB_PEJABAT_STORAGE_KEY) || "null") || structuredClone(DEFAULT_DB_PEJABAT);
+function normalizePejabatDb(rawDb) {
+  const base = rawDb && Array.isArray(rawDb.eselon1List) ? rawDb : structuredClone(DEFAULT_DB_PEJABAT);
+  base.eselon1List.forEach(e1 => {
+    e1.stafList = Array.isArray(e1.stafList) ? e1.stafList : [];
+    (e1.eselon2List || []).forEach(e2 => {
+      e2.stafList = Array.isArray(e2.stafList) ? e2.stafList : [];
+      (e2.bagianList || []).forEach(bag => {
+        bag.stafList = Array.isArray(bag.stafList) ? bag.stafList : [];
+        (bag.subbagList || []).forEach(sub => {
+          sub.stafList = Array.isArray(sub.stafList) ? sub.stafList : [];
+        });
+      });
+    });
+  });
+  return base;
+}
+
+let dbPejabat = normalizePejabatDb(JSON.parse(localStorage.getItem(DB_PEJABAT_STORAGE_KEY) || "null"));
 let usersList = normalizeUsers(JSON.parse(localStorage.getItem(USERS_STORAGE_KEY) || "null"));
 let arsipList = JSON.parse(localStorage.getItem(ARSIP_STORAGE_KEY) || "[]");
 let currentUser = JSON.parse(sessionStorage.getItem(SESSION_STORAGE_KEY) || "null");
@@ -353,8 +388,8 @@ function initAppAfterLogin() {
   document.getElementById("gasConfigBar").classList.toggle("hidden", !isAdmin);
 
   document.getElementById("masterRoleNote").textContent = isAdmin
-    ? "Hak Akses Administrator: Dapat menambah dan mengedit seluruh Eselon I, Eselon II, Eselon III, dan Eselon IV."
-    : `Hak Akses Admin Satker: Mengelola struktur Eselon III dan Eselon IV pada ${unitLabel}.`;
+    ? "Hak Akses Administrator: Dapat menambah dan mengedit seluruh Eselon I, Eselon II, Eselon III, Eselon IV, serta Staf."
+    : `Hak Akses Admin Satker: Mengelola struktur Eselon III, Eselon IV, dan Staf pada ${unitLabel}.`;
 
   document.getElementById("arsipRoleNote").textContent = isAdmin
     ? "Menampilkan seluruh arsip Perjanjian Kinerja Kementerian Pertahanan."
@@ -383,6 +418,7 @@ function showView(view) {
   if (view === "master") {
     renderMasterTree();
     renderRekapPejabatTable();
+    renderDaftarNominatifTable();
     masterSection.classList.remove("hidden");
   }
   if (view === "arsip") {
@@ -1000,7 +1036,7 @@ function renderPerjanjianKinerja(data) {
 }
 
 // ==========================================
-// DATA JABATAN (UNDUH FILE EXCEL & FILE PDF)
+// DATA JABATAN PEJABAT & DAFTAR NOMINATIF (PEJABAT + STAF)
 // ==========================================
 function parsePangkatDanNipNrp(rawStr) {
   const txt = String(rawStr || "").trim();
@@ -1078,13 +1114,117 @@ function collectJabatanExportRows() {
   return rows;
 }
 
+function collectNominatifRows() {
+  const isAdmin = currentUser?.role === "admin";
+  const rows = [];
+
+  (dbPejabat.eselon1List || []).forEach(e1 => {
+    const visibleE2s = (e1.eselon2List || []).filter(e2 => isAdmin || e2.id === currentUser?.eselon2Id);
+    if (!isAdmin && visibleE2s.length === 0) return;
+
+    if (isAdmin && (e1.namaPejabat || e1.jabatanPimpinan)) {
+      const p = parsePangkatDanNipNrp(e1.pangkatNrpNip);
+      rows.push({
+        nama: e1.namaPejabat || "-",
+        pangkat: p.pangkatKorpsGolRuang,
+        nip: p.nipNrp,
+        jabatan: e1.jabatanPimpinan || "-",
+        unit: e1.namaUnit || "Eselon I"
+      });
+    }
+    if (isAdmin) {
+      (e1.stafList || []).forEach(s => {
+        const p = parsePangkatDanNipNrp(s.pangkatNrpNip);
+        rows.push({
+          nama: s.nama || "-",
+          pangkat: p.pangkatKorpsGolRuang,
+          nip: p.nipNrp,
+          jabatan: s.jabatan || "Staf",
+          unit: s.keterangan || e1.namaUnit || "Staf"
+        });
+      });
+    }
+
+    visibleE2s.forEach(e2 => {
+      if (e2.namaPejabat || e2.jabatanPimpinan) {
+        const p = parsePangkatDanNipNrp(e2.pangkatNrpNip);
+        rows.push({
+          nama: e2.namaPejabat || "-",
+          pangkat: p.pangkatKorpsGolRuang,
+          nip: p.nipNrp,
+          jabatan: e2.jabatanPimpinan || "-",
+          unit: e2.namaUnit || "Eselon II"
+        });
+      }
+      (e2.stafList || []).forEach(s => {
+        const p = parsePangkatDanNipNrp(s.pangkatNrpNip);
+        rows.push({
+          nama: s.nama || "-",
+          pangkat: p.pangkatKorpsGolRuang,
+          nip: p.nipNrp,
+          jabatan: s.jabatan || "Staf",
+          unit: s.keterangan || e2.namaUnit || "Staf"
+        });
+      });
+
+      (e2.bagianList || []).forEach(bag => {
+        if (bag.namaKabag || bag.jabatanKabag) {
+          const p = parsePangkatDanNipNrp(bag.pangkatKabag);
+          rows.push({
+            nama: bag.namaKabag || "-",
+            pangkat: p.pangkatKorpsGolRuang,
+            nip: p.nipNrp,
+            jabatan: bag.jabatanKabag || "-",
+            unit: bag.namaBagian || "Eselon III"
+          });
+        }
+        (bag.stafList || []).forEach(s => {
+          const p = parsePangkatDanNipNrp(s.pangkatNrpNip);
+          rows.push({
+            nama: s.nama || "-",
+            pangkat: p.pangkatKorpsGolRuang,
+            nip: p.nipNrp,
+            jabatan: s.jabatan || "Staf",
+            unit: s.keterangan || bag.namaBagian || "Staf"
+          });
+        });
+
+        (bag.subbagList || []).forEach(sub => {
+          if (sub.namaPejabat || sub.jabatanKasubbag || sub.namaSubbag) {
+            const p = parsePangkatDanNipNrp(sub.pangkatNrpNip);
+            rows.push({
+              nama: sub.namaPejabat || "-",
+              pangkat: p.pangkatKorpsGolRuang,
+              nip: p.nipNrp,
+              jabatan: sub.jabatanKasubbag || sub.namaSubbag || "-",
+              unit: sub.namaSubbag || "Eselon IV"
+            });
+          }
+          (sub.stafList || []).forEach(s => {
+            const p = parsePangkatDanNipNrp(s.pangkatNrpNip);
+            rows.push({
+              nama: s.nama || "-",
+              pangkat: p.pangkatKorpsGolRuang,
+              nip: p.nipNrp,
+              jabatan: s.jabatan || "Staf",
+              unit: s.keterangan || sub.namaSubbag || "Staf"
+            });
+          });
+        });
+      });
+    });
+  });
+
+  return rows;
+}
+
 function renderRekapPejabatTable() {
   const tbody = document.getElementById("rekapPejabatBody");
   if (!tbody) return;
 
   const rows = collectJabatanExportRows();
   if (!rows.length) {
-    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#64748b;">Belum ada data jabatan.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#64748b;">Belum ada data jabatan pejabat.</td></tr>`;
     return;
   }
 
@@ -1095,6 +1235,28 @@ function renderRekapPejabatTable() {
       <td>${r["NIP/NRP"]}</td>
       <td>${r.Jabatan}</td>
       <td>${r.Ket}</td>
+    </tr>
+  `).join("");
+}
+
+function renderDaftarNominatifTable() {
+  const tbody = document.getElementById("daftarNominatifBody");
+  if (!tbody) return;
+
+  const rows = collectNominatifRows();
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;">Belum ada data pejabat maupun staf.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = rows.map((r, i) => `
+    <tr>
+      <td style="text-align:center;">${i + 1}.</td>
+      <td>${r.nama}</td>
+      <td>${r.pangkat}</td>
+      <td>${r.nip}</td>
+      <td>${r.jabatan}</td>
+      <td>${r.unit}</td>
     </tr>
   `).join("");
 }
@@ -1141,9 +1303,103 @@ document.getElementById("btnDownloadJabatanPdf").addEventListener("click", async
   await html2pdf().set(opt).from(targetEl).save();
 });
 
+document.getElementById("btnCetakNominatif")?.addEventListener("click", () => {
+  syncDomToDbPejabat();
+  renderRekapPejabatTable();
+  renderDaftarNominatifTable();
+  document.body.classList.add("printing-nominatif-only");
+  window.print();
+  setTimeout(() => {
+    document.body.classList.remove("printing-nominatif-only");
+  }, 500);
+});
+
 // ==========================================
-// MASTER PEJABAT BERJENJANG (SESUAI ROLE)
+// MASTER PEJABAT & STAF BERJENJANG (SESUAI ROLE)
 // ==========================================
+function renderStafBlockHtml(stafList = [], scopeType, e1Idx, e2Idx = -1, bagIdx = -1, subIdx = -1) {
+  const rowsHtml = (stafList || []).map((staf, sIdx) => `
+    <tr data-staf-idx="${sIdx}">
+      <td><input type="text" class="m-staf-nama" placeholder="Nama lengkap & gelar..." value="${escAttr(staf.nama || "")}" /></td>
+      <td><input type="text" class="m-staf-pangkat" placeholder="Pangkat/Korps/Gol/Ruang & NIP/NRP..." value="${escAttr(staf.pangkatNrpNip || "")}" /></td>
+      <td><input type="text" class="m-staf-jabatan" placeholder="Jabatan / Tugas Staf..." value="${escAttr(staf.jabatan || "Staf")}" /></td>
+      <td><input type="text" class="m-staf-ket" placeholder="Unit / Keterangan..." value="${escAttr(staf.keterangan || "")}" /></td>
+      <td style="text-align:center;">
+        <button type="button" class="btn btn-danger btn-sm" onclick="hapusStaf('${scopeType}', ${e1Idx}, ${e2Idx}, ${bagIdx}, ${subIdx}, ${sIdx})">×</button>
+      </td>
+    </tr>
+  `).join("");
+
+  return `
+    <div class="staf-box" data-staf-scope="${scopeType}">
+      <div class="section-head">
+        <strong>Daftar Staf (Non-PK • Masuk Daftar Nominatif)</strong>
+        <button type="button" class="btn btn-outline btn-sm" onclick="tambahStaf('${scopeType}', ${e1Idx}, ${e2Idx}, ${bagIdx}, ${subIdx})">+ Tambah Staf</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:24%;">Nama Staf</th>
+              <th style="width:24%;">Pangkat/Korps/Gol/Ruang & NIP/NRP</th>
+              <th style="width:24%;">Jabatan / Tugas Staf</th>
+              <th style="width:22%;">Unit / Keterangan</th>
+              <th style="width:6%;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="staf-tbody">${rowsHtml}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function getStafTargetArray(scopeType, e1Idx, e2Idx, bagIdx, subIdx) {
+  const e1 = dbPejabat.eselon1List?.[e1Idx];
+  if (!e1) return null;
+  if (scopeType === "e1") return (e1.stafList = e1.stafList || []);
+  const e2 = e1.eselon2List?.[e2Idx];
+  if (!e2) return null;
+  if (scopeType === "e2") return (e2.stafList = e2.stafList || []);
+  const bag = e2.bagianList?.[bagIdx];
+  if (!bag) return null;
+  if (scopeType === "bag") return (bag.stafList = bag.stafList || []);
+  const sub = bag.subbagList?.[subIdx];
+  if (!sub) return null;
+  if (scopeType === "sub") return (sub.stafList = sub.stafList || []);
+  return null;
+}
+
+window.tambahStaf = (scopeType, e1Idx, e2Idx, bagIdx, subIdx) => {
+  syncDomToDbPejabat();
+  const arr = getStafTargetArray(scopeType, e1Idx, e2Idx, bagIdx, subIdx);
+  if (!arr) return;
+  arr.push({ id: "STF-" + Date.now(), nama: "", pangkatNrpNip: "", jabatan: "Staf", keterangan: "" });
+  renderMasterTree();
+  renderDaftarNominatifTable();
+};
+
+window.hapusStaf = (scopeType, e1Idx, e2Idx, bagIdx, subIdx, stafIdx) => {
+  syncDomToDbPejabat();
+  const arr = getStafTargetArray(scopeType, e1Idx, e2Idx, bagIdx, subIdx);
+  if (!arr) return;
+  arr.splice(stafIdx, 1);
+  renderMasterTree();
+  renderDaftarNominatifTable();
+};
+
+function readDirectStafRows(containerEl) {
+  const box = [...containerEl.children].find(el => el.classList?.contains("staf-box"));
+  if (!box) return [];
+  return [...box.querySelectorAll(".staf-tbody tr")].map((tr, idx) => ({
+    id: "STF-" + Date.now() + "-" + idx,
+    nama: tr.querySelector(".m-staf-nama")?.value.trim() || "",
+    pangkatNrpNip: tr.querySelector(".m-staf-pangkat")?.value.trim() || "",
+    jabatan: tr.querySelector(".m-staf-jabatan")?.value.trim() || "Staf",
+    keterangan: tr.querySelector(".m-staf-ket")?.value.trim() || ""
+  })).filter(s => s.nama || s.pangkatNrpNip || s.keterangan);
+}
+
 function renderMasterTree() {
   const container = document.getElementById("masterTreeContainer");
   const isAdmin = currentUser?.role === "admin";
@@ -1185,6 +1441,7 @@ function renderMasterTree() {
             <input type="text" class="m-e1-pangkat" placeholder="Pangkat/Korps/Gol/Ruang & NIP/NRP..." value="${escAttr(e1.pangkatNrpNip)}" />
           </div>
         </div>
+        ${renderStafBlockHtml(e1.stafList, "e1", e1Idx)}
       `;
     } else {
       html += `<strong>Unit Kerja Induk: ${e1.namaUnit}</strong>`;
@@ -1215,6 +1472,8 @@ function renderMasterTree() {
               <input type="text" class="m-e2-pangkat" placeholder="Pangkat/Korps/Gol/Ruang & NIP/NRP..." value="${escAttr(e2.pangkatNrpNip)}" />
             </div>
           </div>
+
+          ${renderStafBlockHtml(e2.stafList, "e2", e1Idx, e2Idx)}
 
           <div class="section-head mt-20">
             <strong>Daftar Eselon III (Bagian/Bidang) & Eselon IV (Subbagian)</strong>
@@ -1253,7 +1512,7 @@ function renderMasterTree() {
             </div>
 
             <div class="table-wrap">
-              <table>
+              <table class="subbag-master-table">
                 <thead>
                   <tr>
                     <th style="width:24%;">Nama Sub Bagian (Eselon IV)</th>
@@ -1278,6 +1537,8 @@ function renderMasterTree() {
                 </tbody>
               </table>
             </div>
+
+            ${renderStafBlockHtml(bag.stafList, "bag", e1Idx, e2Idx, bagIdx)}
           </div>
         `;
       });
@@ -1305,6 +1566,7 @@ function syncDomToDbPejabat() {
       e1.jabatanPimpinan = e1Card.querySelector(".m-e1-jabatan").value.trim();
       e1.namaPejabat = e1Card.querySelector(".m-e1-nama").value.trim();
       e1.pangkatNrpNip = e1Card.querySelector(".m-e1-pangkat").value.trim();
+      e1.stafList = readDirectStafRows(e1Card);
     }
 
     const e2Cards = [...e1Card.querySelectorAll(".tree-eselon2")];
@@ -1317,11 +1579,12 @@ function syncDomToDbPejabat() {
       e2.jabatanPimpinan = e2Card.querySelector(".m-e2-jabatan").value.trim();
       e2.namaPejabat = e2Card.querySelector(".m-e2-nama").value.trim();
       e2.pangkatNrpNip = e2Card.querySelector(".m-e2-pangkat").value.trim();
+      e2.stafList = readDirectStafRows(e2Card);
 
       const bagCards = [...e2Card.querySelectorAll(".tree-bagian")];
       e2.bagianList = bagCards.map((bagCard, bagIdx) => {
         const oldBag = (e2.bagianList || [])[bagIdx] || {};
-        const subRows = [...bagCard.querySelectorAll("tbody tr")];
+        const subRows = [...bagCard.querySelectorAll(".subbag-master-table tbody tr")];
 
         return {
           id: oldBag.id || ("BAG-" + Date.now() + "-" + bagIdx),
@@ -1329,6 +1592,7 @@ function syncDomToDbPejabat() {
           jabatanKabag: bagCard.querySelector(".m-bag-jabatan").value.trim(),
           namaKabag: bagCard.querySelector(".m-bag-nama-pejabat").value.trim(),
           pangkatKabag: bagCard.querySelector(".m-bag-pangkat").value.trim(),
+          stafList: readDirectStafRows(bagCard),
           subbagList: subRows.map((tr, subIdx) => {
             const oldSub = (oldBag.subbagList || [])[subIdx] || {};
             return {
@@ -1336,7 +1600,8 @@ function syncDomToDbPejabat() {
               namaSubbag: tr.querySelector(".m-sub-nama").value.trim(),
               jabatanKasubbag: tr.querySelector(".m-sub-jabatan").value.trim(),
               namaPejabat: tr.querySelector(".m-sub-pejabat").value.trim(),
-              pangkatNrpNip: tr.querySelector(".m-sub-pangkat").value.trim()
+              pangkatNrpNip: tr.querySelector(".m-sub-pangkat").value.trim(),
+              stafList: Array.isArray(oldSub.stafList) ? oldSub.stafList : []
             };
           })
         };
@@ -1357,6 +1622,7 @@ document.getElementById("btnTambahEselon1").addEventListener("click", () => {
     atasanJabatan: "Menteri Pertahanan Republik Indonesia",
     atasanNama: "",
     atasanPangkat: "",
+    stafList: [],
     eselon2List: [
       {
         id: "E2-" + Date.now(),
@@ -1364,6 +1630,7 @@ document.getElementById("btnTambahEselon1").addEventListener("click", () => {
         jabatanPimpinan: "Direktur / Kepala Biro",
         namaPejabat: "",
         pangkatNrpNip: "",
+        stafList: [],
         bagianList: [
           {
             id: "BAG-" + Date.now(),
@@ -1371,13 +1638,15 @@ document.getElementById("btnTambahEselon1").addEventListener("click", () => {
             jabatanKabag: "Kasubdit / Kabag 1",
             namaKabag: "",
             pangkatKabag: "",
+            stafList: [],
             subbagList: [
               {
                 id: "SUB-" + Date.now(),
                 namaSubbag: "Seksi / Subbagian 1",
                 jabatanKasubbag: "Kasi / Kasubbag 1",
                 namaPejabat: "",
-                pangkatNrpNip: ""
+                pangkatNrpNip: "",
+                stafList: []
               }
             ]
           }
@@ -1387,14 +1656,16 @@ document.getElementById("btnTambahEselon1").addEventListener("click", () => {
   });
   renderMasterTree();
   renderRekapPejabatTable();
+  renderDaftarNominatifTable();
 });
 
 window.hapusEselon1 = e1Idx => {
-  if (!confirm("Hapus unit Eselon I ini beserta seluruh Eselon II, III, dan IV di dalamnya?")) return;
+  if (!confirm("Hapus unit Eselon I ini beserta seluruh Eselon II, III, IV, dan Staf di dalamnya?")) return;
   syncDomToDbPejabat();
   dbPejabat.eselon1List.splice(e1Idx, 1);
   renderMasterTree();
   renderRekapPejabatTable();
+  renderDaftarNominatifTable();
 };
 
 window.tambahEselon2 = e1Idx => {
@@ -1405,6 +1676,7 @@ window.tambahEselon2 = e1Idx => {
     jabatanPimpinan: "Kepala Biro / Pusat / Direktur",
     namaPejabat: "",
     pangkatNrpNip: "",
+    stafList: [],
     bagianList: [
       {
         id: "BAG-" + Date.now(),
@@ -1412,13 +1684,15 @@ window.tambahEselon2 = e1Idx => {
         jabatanKabag: "Kepala Bagian / Bidang 1",
         namaKabag: "",
         pangkatKabag: "",
+        stafList: [],
         subbagList: [
           {
             id: "SUB-" + Date.now(),
             namaSubbag: "Subbagian / Subbidang 1",
             jabatanKasubbag: "Kasubbag / Kasubbid 1",
             namaPejabat: "",
-            pangkatNrpNip: ""
+            pangkatNrpNip: "",
+            stafList: []
           }
         ]
       }
@@ -1426,6 +1700,7 @@ window.tambahEselon2 = e1Idx => {
   });
   renderMasterTree();
   renderRekapPejabatTable();
+  renderDaftarNominatifTable();
 };
 
 window.hapusEselon2 = (e1Idx, e2Idx) => {
@@ -1434,6 +1709,7 @@ window.hapusEselon2 = (e1Idx, e2Idx) => {
   dbPejabat.eselon1List[e1Idx].eselon2List.splice(e2Idx, 1);
   renderMasterTree();
   renderRekapPejabatTable();
+  renderDaftarNominatifTable();
 };
 
 window.tambahBagian = (e1Idx, e2Idx) => {
@@ -1444,18 +1720,21 @@ window.tambahBagian = (e1Idx, e2Idx) => {
     jabatanKabag: "Kepala Bagian / Bidang Baru",
     namaKabag: "",
     pangkatKabag: "",
+    stafList: [],
     subbagList: [
       {
         id: "SUB-" + Date.now(),
         namaSubbag: "Subbagian 1",
         jabatanKasubbag: "Kepala Subbagian 1",
         namaPejabat: "",
-        pangkatNrpNip: ""
+        pangkatNrpNip: "",
+        stafList: []
       }
     ]
   });
   renderMasterTree();
   renderRekapPejabatTable();
+  renderDaftarNominatifTable();
 };
 
 window.hapusBagian = (e1Idx, e2Idx, bagIdx) => {
@@ -1464,6 +1743,7 @@ window.hapusBagian = (e1Idx, e2Idx, bagIdx) => {
   dbPejabat.eselon1List[e1Idx].eselon2List[e2Idx].bagianList.splice(bagIdx, 1);
   renderMasterTree();
   renderRekapPejabatTable();
+  renderDaftarNominatifTable();
 };
 
 window.tambahSubbag = (e1Idx, e2Idx, bagIdx) => {
@@ -1474,10 +1754,12 @@ window.tambahSubbag = (e1Idx, e2Idx, bagIdx) => {
     namaSubbag: "Subbagian Baru",
     jabatanKasubbag: `Kasubbag Baru ${bag.namaBagian}`,
     namaPejabat: "",
-    pangkatNrpNip: ""
+    pangkatNrpNip: "",
+    stafList: []
   });
   renderMasterTree();
   renderRekapPejabatTable();
+  renderDaftarNominatifTable();
 };
 
 window.hapusSubbag = (e1Idx, e2Idx, bagIdx, subIdx) => {
@@ -1490,6 +1772,7 @@ window.hapusSubbag = (e1Idx, e2Idx, bagIdx, subIdx) => {
   list.splice(subIdx, 1);
   renderMasterTree();
   renderRekapPejabatTable();
+  renderDaftarNominatifTable();
 };
 
 async function handleSimpanMaster() {
@@ -1497,6 +1780,7 @@ async function handleSimpanMaster() {
   localStorage.setItem(DB_PEJABAT_STORAGE_KEY, JSON.stringify(dbPejabat));
   refreshUnitDropdowns();
   renderRekapPejabatTable();
+  renderDaftarNominatifTable();
 
   const gasUrl = getGasUrl();
   if (gasUrl) {
@@ -1506,10 +1790,10 @@ async function handleSimpanMaster() {
         body: JSON.stringify({ action: "saveMasterPejabat", payload: dbPejabat })
       });
     } catch (err) {
-      console.warn("Gagal sinkron Master Pejabat ke Google Sheets:", err);
+      console.warn("Gagal sinkron Master Pejabat & Staf ke Google Sheets:", err);
     }
   }
-  alert("Database Pejabat & Struktur Unit Kerja berhasil disimpan!");
+  alert("Database Pejabat, Staf & Struktur Unit Kerja berhasil disimpan!");
 }
 
 document.getElementById("btnSimpanMaster").addEventListener("click", handleSimpanMaster);
@@ -1518,10 +1802,11 @@ document.getElementById("btnSimpanMasterBottom").addEventListener("click", handl
 document.getElementById("btnResetMaster").addEventListener("click", () => {
   if (currentUser?.role !== "admin") return;
   if (!confirm("Kembalikan struktur Eselon I, II, III, dan IV ke bawaan awal?")) return;
-  dbPejabat = structuredClone(DEFAULT_DB_PEJABAT);
+  dbPejabat = normalizePejabatDb(structuredClone(DEFAULT_DB_PEJABAT));
   localStorage.setItem(DB_PEJABAT_STORAGE_KEY, JSON.stringify(dbPejabat));
   renderMasterTree();
   renderRekapPejabatTable();
+  renderDaftarNominatifTable();
   refreshUnitDropdowns();
 });
 
@@ -1755,7 +2040,7 @@ document.getElementById("btnTarikArsipGas").addEventListener("click", async () =
         localStorage.setItem(ARSIP_STORAGE_KEY, JSON.stringify(arsipList));
       }
       if (json.masterPejabat && Array.isArray(json.masterPejabat.eselon1List)) {
-        dbPejabat = json.masterPejabat;
+        dbPejabat = normalizePejabatDb(json.masterPejabat);
         localStorage.setItem(DB_PEJABAT_STORAGE_KEY, JSON.stringify(dbPejabat));
       }
       if (Array.isArray(json.users) && json.users.length) {
@@ -1765,7 +2050,7 @@ document.getElementById("btnTarikArsipGas").addEventListener("click", async () =
       refreshUnitDropdowns();
       updateArsipCounter();
       renderArsipTable();
-      alert("Data Arsip, Master Pejabat, dan Akun berhasil disinkronkan dari Google Sheets.");
+      alert("Data Arsip, Master Pejabat & Staf, dan Akun berhasil disinkronkan dari Google Sheets.");
     }
   } catch (err) {
     alert("Gagal menarik data dari Google Sheets: " + err.message);
@@ -1787,7 +2072,7 @@ async function syncFromCloudOnLoad() {
         localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersList));
       }
       if (json.masterPejabat && Array.isArray(json.masterPejabat.eselon1List)) {
-        dbPejabat = json.masterPejabat;
+        dbPejabat = normalizePejabatDb(json.masterPejabat);
         localStorage.setItem(DB_PEJABAT_STORAGE_KEY, JSON.stringify(dbPejabat));
       }
       if (Array.isArray(json.arsip)) {
