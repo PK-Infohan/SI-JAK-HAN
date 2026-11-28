@@ -814,11 +814,11 @@ function renderPerjanjianKinerja(data) {
     </div>
   `;
 
-  const kegList = data.kegiatanAnggaranList || [];
+ const kegList = data.kegiatanAnggaranList || [];
   const rincianRowsHtml = kegList.length
     ? kegList.map((k, idx) => `
         <tr>
-          <td style="width:28px;">${idx + 1}</td>
+          <td style="width:28px;">${idx + 1}.</td>
           <td class="col-keg">${k.uraian || "-"}</td>
           <td class="col-rp">${formatRpDash(k.anggaran)}</td>
         </tr>
