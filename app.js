@@ -728,8 +728,14 @@ function populateFormFromData(data) {
 // ==========================================
 // RENDER DOKUMEN PK 2 HALAMAN TERPISAH
 // ==========================================
+function formatJudulJabatanPk(jabatanStr) {
+  const raw = String(jabatanStr || "").trim().replace(/\bhubungan\b/gi, "Hubungan");
+  if (!raw) return "";
+  return raw.replace(/\s+(Biro\s+Infohan\s+Setjen\s+Kemhan.*)$/i, "<br />$1");
+}
+
 function formatJabatanTtdRingkas(jabatanStr) {
-  const raw = String(jabatanStr || "").trim();
+  const raw = String(jabatanStr || "").trim().replace(/\bhubungan\b/gi, "Hubungan");
   if (!raw) return "";
   const cleaned = raw
     .replace(/\s+(?:Bag\.?\s*)?Hubmitra\s+Biro\s+Infohan\s+Setjen\s+Kemhan.*$/i, "")
@@ -743,6 +749,7 @@ function formatJabatanTtdRingkas(jabatanStr) {
 function renderPerjanjianKinerja(data) {
   currentActiveDoc = data;
 
+  const judulJabatanP1 = formatJudulJabatanPk(data.pihakPertama.jabatan);
   const p1TtdJabatan = formatJabatanTtdRingkas(data.pihakPertama.jabatanSingkat || data.pihakPertama.jabatan);
   const p2TtdJabatan = formatJabatanTtdRingkas(data.pihakKedua.jabatanSingkat || data.pihakKedua.jabatan);
 
@@ -870,7 +877,7 @@ function renderPerjanjianKinerja(data) {
 
       <div class="judul-pk">
         PERNYATAAN PERJANJIAN KINERJA<br />
-        ${data.pihakPertama.jabatan}<br />
+        ${judulJabatanP1}<br />
         TAHUN ${data.tahun}
       </div>
 
@@ -918,7 +925,7 @@ function renderPerjanjianKinerja(data) {
 
       <div class="judul-pk">
         PERJANJIAN KINERJA<br />
-        ${data.pihakPertama.jabatan}<br />
+        ${judulJabatanP1}<br />
         TAHUN ${data.tahun}
       </div>
 
