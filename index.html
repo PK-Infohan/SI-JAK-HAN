@@ -231,10 +231,9 @@
           <div id="lembaranCover" class="lembaran cover-modern">
             <div class="cover-top-strip"></div>
 
-           <div class="cover-header-block">
+            <div class="cover-header-block">
               <img src="logo.png" class="cover-logo" alt="Lambang Kemhan" crossorigin="anonymous" />
               <div class="cover-instansi-tag">KEMENTERIAN PERTAHANAN RI</div>
-            
             </div>
 
             <div class="cover-center-block">
@@ -270,66 +269,32 @@
         <div id="dokumenPK" class="dokumen-wrapper"></div>
       </section>
 
-      <!-- 3. MASTER PEJABAT & REKAP TABEL JABATAN -->
+      <!-- 3. MASTER PEJABAT, STAF & DAFTAR NOMINATIF -->
       <section id="masterSection" class="card hidden">
         <div class="section-head no-print">
           <div>
-            <h2>Master Struktur Organisasi & Pejabat</h2>
+            <h2>Master Struktur Organisasi, Pejabat & Staf</h2>
             <p id="masterRoleNote" class="muted"></p>
           </div>
           <div class="toolbar-right">
             <button type="button" id="btnTambahEselon1" class="btn btn-secondary">+ Tambah Unit Eselon I</button>
             <button type="button" id="btnResetMaster" class="btn btn-outline">Reset Bawaan</button>
-            <button type="button" id="btnSimpanMaster" class="btn btn-primary">Simpan Database Pejabat</button>
+            <button type="button" id="btnSimpanMaster" class="btn btn-primary">Simpan Database</button>
           </div>
         </div>
 
         <div id="masterTreeContainer" class="no-print"></div>
 
         <div class="form-footer no-print">
-          <button type="button" id="btnSimpanMasterBottom" class="btn btn-primary">Simpan Database Pejabat</button>
+          <button type="button" id="btnSimpanMasterBottom" class="btn btn-primary">Simpan Database</button>
         </div>
 
-        <!-- TABEL DATA JABATAN (UNDUH FILE EXCEL & FILE PDF) -->
+        <!-- TABEL DATA JABATAN PEJABAT (UNDUH EXCEL & PDF) -->
         <div id="rekapPejabatWrapper" class="box mt-20">
           <div class="section-head">
             <div>
-              <!-- DAFTAR NOMINATIF PEJABAT & STAF (DICETAK SENDIRI) -->
-        <div id="daftarNominatifSection" class="box mt-20">
-          <div class="section-head">
-            <div>
-              <h3 style="margin:0;color:#6b1515;font-size:15px;">Daftar Nominatif Biro Infohan Setjen Kemhan</h3>
-              <p class="muted no-print">Mencakup seluruh Pejabat dan Staf (tidak termasuk dalam dokumen Perjanjian Kinerja).</p>
-            </div>
-            <div class="toolbar-right no-print">
-              <button type="button" id="btnCetakNominatif" class="btn btn-primary btn-sm">Cetak Daftar Nominatif</button>
-            </div>
-          </div>
-
-          <div id="nominatifPrintArea" class="nominatif-sheet">
-            <div class="nominatif-judul">
-              DAFTAR NOMINATIF PEJABAT DAN STAF<br />
-              BIRO INFORMASI PERTAHANAN SETJEN KEMHAN
-            </div>
-            <div class="table-wrap">
-              <table class="nominatif-table">
-                <thead>
-                  <tr>
-                    <th style="width:45px;text-align:center;">No.</th>
-                    <th style="width:22%;">Nama</th>
-                    <th style="width:20%;">Pangkat/Korps/Gol/Ruang</th>
-                    <th style="width:16%;">NIP/NRP</th>
-                    <th style="width:24%;">Jabatan / Keterangan Staf</th>
-                    <th style="width:18%;">Status / Unit</th>
-                  </tr>
-                </thead>
-                <tbody id="daftarNominatifBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-              <h3 style="margin:0;color:#6b1515;font-size:15px;">Data Jabatan & Personel</h3>
-              <p class="muted no-print">Dapat diunduh langsung sebagai file Excel (.xlsx) atau file PDF (.pdf).</p>
+              <h3 style="margin:0;color:#6b1515;font-size:15px;">Data Jabatan Pejabat (Perjanjian Kinerja)</h3>
+              <p class="muted no-print">Khusus pejabat struktural pembuat Perjanjian Kinerja. Dapat diunduh sebagai Excel (.xlsx) atau PDF (.pdf).</p>
             </div>
             <div class="toolbar-right no-print">
               <button type="button" id="btnExportPejabatExcel" class="btn btn-secondary btn-sm">Download Excel (.xlsx)</button>
@@ -349,6 +314,41 @@
               </thead>
               <tbody id="rekapPejabatBody"></tbody>
             </table>
+          </div>
+        </div>
+
+        <!-- DAFTAR NOMINATIF PEJABAT & STAF (DICETAK SENDIRI) -->
+        <div id="daftarNominatifSection" class="box mt-20">
+          <div class="section-head">
+            <div>
+              <h3 style="margin:0;color:#6b1515;font-size:15px;">Daftar Nominatif Biro Infohan Setjen Kemhan</h3>
+              <p class="muted no-print">Mencakup seluruh Pejabat dan Staf (staf tidak termasuk dalam dokumen Perjanjian Kinerja).</p>
+            </div>
+            <div class="toolbar-right no-print">
+              <button type="button" id="btnCetakNominatif" class="btn btn-primary btn-sm">Cetak Daftar Nominatif</button>
+            </div>
+          </div>
+
+          <div id="nominatifPrintArea" class="nominatif-sheet">
+            <div class="nominatif-judul">
+              DAFTAR NOMINATIF PEJABAT DAN STAF<br />
+              BIRO INFORMASI PERTAHANAN SETJEN KEMHAN
+            </div>
+            <div class="table-wrap">
+              <table class="nominatif-table">
+                <thead>
+                  <tr>
+                    <th style="width:45px;text-align:center;">No.</th>
+                    <th style="width:22%;">Nama</th>
+                    <th style="width:20%;">Pangkat/Korps/Gol/Ruang</th>
+                    <th style="width:16%;">NIP/NRP</th>
+                    <th style="width:24%;">Jabatan</th>
+                    <th style="width:18%;">Unit Kerja / Ket</th>
+                  </tr>
+                </thead>
+                <tbody id="daftarNominatifBody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </section>
