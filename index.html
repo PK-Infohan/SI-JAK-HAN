@@ -56,6 +56,7 @@
       </div>
       <nav class="top-actions">
         <button type="button" id="btnKeForm" class="btn btn-light">Form Input PK</button>
+        <button type="button" id="btnKeCover" class="btn btn-outline-light">Cover PK</button>
         <button type="button" id="btnKeHasil" class="btn btn-outline-light">Dokumen PK</button>
         <button type="button" id="btnKeMaster" class="btn btn-outline-light">Master Pejabat & Unit</button>
         <button type="button" id="btnKeArsip" class="btn btn-outline-light">Arsip PK (<span id="arsipCount">0</span>)</button>
@@ -191,6 +192,70 @@
             <button type="submit" class="btn btn-primary">Simpan & Tampilkan Dokumen PK</button>
           </div>
         </form>
+      </section>
+
+      <!-- 1B. COVER PK (TERPISAH & DICETAK SENDIRI) -->
+      <section id="coverSection" class="hidden">
+        <div class="card no-print" style="margin-bottom:16px;">
+          <div class="section-head">
+            <div>
+              <h2>Pengaturan & Cetak Cover Perjanjian Kinerja</h2>
+              <p class="muted">Bagian cover berdiri sendiri dan dicetak terpisah dari lembaran isi Perjanjian Kinerja.</p>
+            </div>
+            <div class="toolbar-right">
+              <button type="button" id="btnSinkronCoverForm" class="btn btn-outline btn-sm">Ambil Data dari Form PK</button>
+              <button type="button" id="btnCetakCoverSaja" class="btn btn-primary btn-sm">Cetak Cover Saja</button>
+            </div>
+          </div>
+          <div class="grid-4">
+            <div>
+              <label>Judul Jenjang / Sasaran Cover</label>
+              <input type="text" id="coverJenjangTeks" value="PEJABAT ESELON II, III DAN IV" />
+            </div>
+            <div>
+              <label>Nama Unit Kerja di Cover</label>
+              <input type="text" id="coverUnitTeks" value="BIRO INFORMASI PERTAHANAN" />
+            </div>
+            <div>
+              <label>Tahun Cover</label>
+              <input type="text" id="coverTahunTeks" value="2027" />
+            </div>
+            <div>
+              <label>Tempat & Tanggal Cover</label>
+              <input type="text" id="coverTanggalTeks" value="Jakarta, Januari 2027" />
+            </div>
+          </div>
+        </div>
+
+        <div id="coverPrintArea" class="dokumen-wrapper">
+          <div id="lembaranCover" class="lembaran cover-modern">
+            <div class="cover-top-strip"></div>
+
+            <div class="cover-header-block">
+              <img src="logo.png" class="cover-logo" alt="Lambang Kemhan" crossorigin="anonymous" />
+              <div class="cover-instansi-tag">KEMENTERIAN PERTAHANAN RI</div>
+            </div>
+
+            <div class="cover-center-block">
+              <div class="cover-judul-utama">PERJANJIAN KINERJA</div>
+              <div class="cover-emas-divider"><span></span><i>◆</i><span></span></div>
+              <div id="coverDisplayJenjang" class="cover-subjudul">PEJABAT ESELON II, III DAN IV</div>
+              <div id="coverDisplayUnit" class="cover-unit">BIRO INFORMASI PERTAHANAN</div>
+              <div class="cover-setjen">SETJEN KEMHAN RI</div>
+              <div id="coverDisplayTahun" class="cover-tahun">TAHUN 2027</div>
+            </div>
+
+            <div class="cover-ornamen-garis">
+              <span class="garis-emas"></span>
+              <span class="garis-marun"></span>
+              <span class="garis-emas"></span>
+            </div>
+
+            <div id="coverDisplayTanggal" class="cover-footer-modern">Jakarta, Januari 2027</div>
+
+            <div class="cover-bottom-strip"></div>
+          </div>
+        </div>
       </section>
 
       <!-- 2. HASIL DOKUMEN PK -->
