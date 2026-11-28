@@ -199,21 +199,46 @@ function getGasUrl() {
   return localStorage.getItem(GAS_URL_STORAGE_KEY) || DEFAULT_GAS_URL;
 }
 
+function normalizeRoleValue(rawRole) {
+  const val = String(rawRole || "").trim().toLowerCase();
+  return (val === "admin" || val === "administrator") ? "admin" : "satker";
+}
+
 function normalizeUsers(rawUsers) {
   const cleanedList = (!Array.isArray(rawUsers) || !rawUsers.length)
     ? structuredClone(DEFAULT_USERS)
     : rawUsers.map(u => ({
         id: u?.id || ("USR-" + Date.now()),
-        username: u?.username || "",
-        password: u?.password || "",
-        namaTampilan: u?.namaTampilan || "",
-        email: u?.email || "",
-        role: u?.role === "admin" ? "admin" : "satker",
-        eselon2Id: u?.eselon2Id || ""
+        username: String(u?.username || "").trim(),
+        password: String(u?.password || ""),
+        namaTampilan: String(u?.namaTampilan || "").trim(),
+        email: String(u?.email || "").trim(),
+        role: normalizeRoleValue(u?.role),
+        eselon2Id: String(u?.eselon2Id || "").trim()
       }));
 
   const hasAdmin = cleanedList.some(u => u && String(u.username || "").trim().toLowerCase() === "admin");
   return hasAdmin ? cleanedList : [structuredClone(DEFAULT_USERS[0]), ...cleanedList];
+}
+
+function isProtectedAdminAccount(targetUser) {
+  const targetUname = String(targetUser?.username || "").trim().toLowerCase();
+  const targetId = String(targetUser?.id || "").trim().toUpperCase();
+  return targetUname === "admin" || targetId === "USR-ADMIN";
+}
+
+function canViewPasswordForRow(targetUser) {
+  if (currentUser?.role !== "admin") {
+    return false;
+  }
+
+  const viewerUname = String(currentUser?.username || "").trim().toLowerCase();
+  if (viewerUname === "admin") {
+    return true;
+  }
+
+  // Administrator selain "admin" (termasuk roinfohan dan admin baru) tidak bisa melihat password Super Admin
+  return !isProtectedAdminAccount(targetUser);
 }
 
 function normalizePejabatDb(rawDb) {
