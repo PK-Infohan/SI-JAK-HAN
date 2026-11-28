@@ -1854,9 +1854,31 @@ function getAllEselon2Options() {
   });
   return opts;
 }
+function canViewPasswordForRow(targetUser) {
+  if (currentUser?.role !== "admin") {
+    return false;
+  }
+
+  const viewerUname = String(currentUser?.username || "").trim().toLowerCase();
+  const targetUname = String(targetUser?.username || "").trim().toLowerCase();
+  const targetId = String(targetUser?.id || "").trim().toUpperCase();
+
+  if (viewerUname === "admin") {
+    return true;
+  }
+
+  if (viewerUname === "roinfohan") {
+    const isTargetAdmin = targetUname === "admin" || targetId === "USR-ADMIN";
+    return !isTargetAdmin;
+  }
+
+  return false;
+}
 
 window.toggleLihatPasswordAkun = idx => {
-  if (String(currentUser?.username || "").toLowerCase() !== "admin") return;
+  const targetUser = usersList[idx];
+  if (!targetUser || !canViewPasswordForRow(targetUser)) return;
+
   const row = document.querySelector(`#usersTableBody tr[data-idx="${idx}"]`);
   const inp = row?.querySelector(".u-password");
   const btn = row?.querySelector(".btn-toggle-pass");
@@ -1870,36 +1892,39 @@ window.toggleLihatPasswordAkun = idx => {
 function renderUsersTable() {
   const tbody = document.getElementById("usersTableBody");
   const e2Opts = getAllEselon2Options();
-  const isSuperAdmin = String(currentUser?.username || "").toLowerCase() === "admin";
 
-  tbody.innerHTML = usersList.map((u, idx) => `
-    <tr data-idx="${idx}">
-      <td><input type="text" class="u-username" value="${escAttr(u.username)}" ${u.id === "USR-ADMIN" ? "readonly" : ""} /></td>
-      <td>
-        <div style="display:flex;gap:6px;align-items:center;">
-          <input type="password" class="u-password" value="${escAttr(u.password)}" autocomplete="off" />
-          ${isSuperAdmin ? `<button type="button" class="btn btn-outline btn-sm btn-toggle-pass" onclick="toggleLihatPasswordAkun(${idx})">Lihat</button>` : ""}
-        </div>
-      </td>
-      <td><input type="text" class="u-nama" value="${escAttr(u.namaTampilan)}" /></td>
-      <td><input type="email" class="u-email" placeholder="nama@kemhan.go.id" value="${escAttr(u.email || "")}" /></td>
-      <td>
-        <select class="u-role" ${u.id === "USR-ADMIN" ? "disabled" : ""}>
-          <option value="admin" ${u.role === "admin" ? "selected" : ""}>Administrator (Semua)</option>
-          <option value="satker" ${u.role === "satker" ? "selected" : ""}>Admin Satker (Per Unit)</option>
-        </select>
-      </td>
-      <td>
-        <select class="u-e2">
-          <option value="">-- Semua Unit (Khusus Administrator) --</option>
-          ${e2Opts.map(o => `<option value="${o.id}" ${u.eselon2Id === o.id ? "selected" : ""}>${o.label}</option>`).join("")}
-        </select>
-      </td>
-      <td style="text-align:center;">
-        ${u.id !== "USR-ADMIN" ? `<button type="button" class="btn btn-danger btn-sm" onclick="hapusUser(${idx})">×</button>` : "-"}
-      </td>
-    </tr>
-  `).join("");
+  tbody.innerHTML = usersList.map((u, idx) => {
+    const showToggleBtn = canViewPasswordForRow(u);
+
+    return `
+      <tr data-idx="${idx}">
+        <td><input type="text" class="u-username" value="${escAttr(u.username)}" ${u.id === "USR-ADMIN" ? "readonly" : ""} /></td>
+        <td>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input type="password" class="u-password" value="${escAttr(u.password)}" autocomplete="off" />
+            ${showToggleBtn ? `<button type="button" class="btn btn-outline btn-sm btn-toggle-pass" onclick="toggleLihatPasswordAkun(${idx})">Lihat</button>` : ""}
+          </div>
+        </td>
+        <td><input type="text" class="u-nama" value="${escAttr(u.namaTampilan)}" /></td>
+        <td><input type="email" class="u-email" placeholder="nama@kemhan.go.id" value="${escAttr(u.email || "")}" /></td>
+        <td>
+          <select class="u-role" ${u.id === "USR-ADMIN" ? "disabled" : ""}>
+            <option value="admin" ${u.role === "admin" ? "selected" : ""}>Administrator (Semua)</option>
+            <option value="satker" ${u.role === "satker" ? "selected" : ""}>Admin Satker (Per Unit)</option>
+          </select>
+        </td>
+        <td>
+          <select class="u-e2">
+            <option value="">-- Semua Unit (Khusus Administrator) --</option>
+            ${e2Opts.map(o => `<option value="${o.id}" ${u.eselon2Id === o.id ? "selected" : ""}>${o.label}</option>`).join("")}
+          </select>
+        </td>
+        <td style="text-align:center;">
+          ${u.id !== "USR-ADMIN" ? `<button type="button" class="btn btn-danger btn-sm" onclick="hapusUser(${idx})">×</button>` : "-"}
+        </td>
+      </tr>
+    `;
+  }).join("");
 }
 
 document.getElementById("btnTambahUser").addEventListener("click", () => {
