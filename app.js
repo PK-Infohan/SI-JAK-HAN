@@ -3,7 +3,7 @@ const DB_PEJABAT_STORAGE_KEY = "db_pejabat_pk_kemhan_v2";
 const USERS_STORAGE_KEY = "users_pk_kemhan_v1";
 const SESSION_STORAGE_KEY = "session_pk_kemhan_v1";
 const GAS_URL_STORAGE_KEY = "arsip_pk_gas_url_v1";
-const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbx-019tNPyfhFg9c4fo3pprUvgSXxbPn1Fcon97g32vGcdXAihUsan6YldfNslKMbrl/exec";
+const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzmWapvJO_PicgS0An6bSKV00fuoMEPAM_WSvzxoIKQ7TLXKt9sNSSOZaUsMiEJdcv4/exec";
 const RECOVERY_CODE = "KEMHAN-PK-2026";
 
 // ==========================================
