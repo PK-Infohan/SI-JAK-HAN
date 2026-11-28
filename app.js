@@ -2087,7 +2087,7 @@ document.getElementById("btnSimpanGasUrl").addEventListener("click", () => {
 
 document.getElementById("btnTarikArsipGas").addEventListener("click", async () => {
   const gasUrl = getGasUrl();
-  if (!gasUrl) return alert("Isi URL Google Apps Script terlebih dahulu.");
+  if (!gasUrl) return alert("https://script.google.com/macros/s/AKfycbx-019tNPyfhFg9c4fo3pprUvgSXxbPn1Fcon97g32vGcdXAihUsan6YldfNslKMbrl/exec");
   try {
     const res = await fetch(gasUrl + "?action=syncAll");
     const json = await res.json();
