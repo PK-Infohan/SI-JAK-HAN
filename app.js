@@ -3,7 +3,7 @@ const DB_PEJABAT_STORAGE_KEY = "db_pejabat_pk_kemhan_v2";
 const USERS_STORAGE_KEY = "users_pk_kemhan_v1";
 const SESSION_STORAGE_KEY = "session_pk_kemhan_v1";
 const GAS_URL_STORAGE_KEY = "arsip_pk_gas_url_v1";
-const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzmWapvJO_PicgS0An6bSKV00fuoMEPAM_WSvzxoIKQ7TLXKt9sNSSOZaUsMiEJdcv4/exec";
+const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbx-019tNPyfhFg9c4fo3pprUvgSXxbPn1Fcon97g32vGcdXAihUsan6YldfNslKMbrl/exec";
 const RECOVERY_CODE = "KEMHAN-PK-2026";
 
 // ==========================================
@@ -359,7 +359,7 @@ document.getElementById("btnSubmitResetPassword").addEventListener("click", asyn
   const bodyText = encodeURIComponent(
     `Halo ${targetUser.namaTampilan || targetUser.username},\n\n` +
     `Password untuk akun SI JAK HAN Anda telah diperbarui.\n` +
-    `Username : ${targetUser.username}\n` +
+    `Username      : ${targetUser.username}\n` +
     `Password Baru : ${newPass}\n\n` +
     `Segera login dan ganti password Anda secara berkala.`
   );
@@ -1193,18 +1193,6 @@ function collectNominatifRows() {
         unit: e1.namaUnit || "Eselon I"
       });
     }
-    if (isAdmin) {
-      (e1.stafList || []).forEach(s => {
-        const p = parsePangkatDanNipNrp(s.pangkatNrpNip);
-        rows.push({
-          nama: s.nama || "-",
-          pangkat: p.pangkatKorpsGolRuang,
-          nip: p.nipNrp,
-          jabatan: s.jabatan || "Staf",
-          unit: s.keterangan || e1.namaUnit || "Staf"
-        });
-      });
-    }
 
     visibleE2s.forEach(e2 => {
       if (e2.namaPejabat || e2.jabatanPimpinan) {
@@ -1239,16 +1227,6 @@ function collectNominatifRows() {
             unit: bag.namaBagian || "Eselon III"
           });
         }
-        (bag.stafList || []).forEach(s => {
-          const p = parsePangkatDanNipNrp(s.pangkatNrpNip);
-          rows.push({
-            nama: s.nama || "-",
-            pangkat: p.pangkatKorpsGolRuang,
-            nip: p.nipNrp,
-            jabatan: s.jabatan || "Staf",
-            unit: s.keterangan || bag.namaBagian || "Staf"
-          });
-        });
 
         (bag.subbagList || []).forEach(sub => {
           if (sub.namaPejabat || sub.jabatanKasubbag || sub.namaSubbag) {
@@ -1877,14 +1855,32 @@ function getAllEselon2Options() {
   return opts;
 }
 
+window.toggleLihatPasswordAkun = idx => {
+  if (String(currentUser?.username || "").toLowerCase() !== "admin") return;
+  const row = document.querySelector(`#usersTableBody tr[data-idx="${idx}"]`);
+  const inp = row?.querySelector(".u-password");
+  const btn = row?.querySelector(".btn-toggle-pass");
+  if (!inp || !btn) return;
+
+  const isHidden = inp.type === "password";
+  inp.type = isHidden ? "text" : "password";
+  btn.textContent = isHidden ? "Sembunyikan" : "Lihat";
+};
+
 function renderUsersTable() {
   const tbody = document.getElementById("usersTableBody");
   const e2Opts = getAllEselon2Options();
+  const isSuperAdmin = String(currentUser?.username || "").toLowerCase() === "admin";
 
   tbody.innerHTML = usersList.map((u, idx) => `
     <tr data-idx="${idx}">
       <td><input type="text" class="u-username" value="${escAttr(u.username)}" ${u.id === "USR-ADMIN" ? "readonly" : ""} /></td>
-      <td><input type="text" class="u-password" value="${escAttr(u.password)}" /></td>
+      <td>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input type="password" class="u-password" value="${escAttr(u.password)}" autocomplete="off" />
+          ${isSuperAdmin ? `<button type="button" class="btn btn-outline btn-sm btn-toggle-pass" onclick="toggleLihatPasswordAkun(${idx})">Lihat</button>` : ""}
+        </div>
+      </td>
       <td><input type="text" class="u-nama" value="${escAttr(u.namaTampilan)}" /></td>
       <td><input type="email" class="u-email" placeholder="nama@kemhan.go.id" value="${escAttr(u.email || "")}" /></td>
       <td>
@@ -2099,6 +2095,11 @@ document.getElementById("btnTarikArsipGas").addEventListener("click", async () =
       if (json.masterPejabat && Array.isArray(json.masterPejabat.eselon1List)) {
         dbPejabat = normalizePejabatDb(json.masterPejabat);
         localStorage.setItem(DB_PEJABAT_STORAGE_KEY, JSON.stringify(dbPejabat));
+        if (!masterSection.classList.contains("hidden")) {
+          renderMasterTree();
+          renderRekapPejabatTable();
+          renderDaftarNominatifTable();
+        }
       }
       if (Array.isArray(json.users) && json.users.length) {
         usersList = normalizeUsers(json.users);
@@ -2131,6 +2132,11 @@ async function syncFromCloudOnLoad() {
       if (json.masterPejabat && Array.isArray(json.masterPejabat.eselon1List)) {
         dbPejabat = normalizePejabatDb(json.masterPejabat);
         localStorage.setItem(DB_PEJABAT_STORAGE_KEY, JSON.stringify(dbPejabat));
+        if (!masterSection.classList.contains("hidden")) {
+          renderMasterTree();
+          renderRekapPejabatTable();
+          renderDaftarNominatifTable();
+        }
       }
       if (Array.isArray(json.arsip)) {
         arsipList = json.arsip;
