@@ -434,3 +434,29 @@ th { background: #e2e8f0; text-align: left; }
   }
   #lembaran2 { page-break-before: always; break-before: page; }
 }
+.reset-box {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #cbd5e1;
+}
+.reset-box h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  color: #6b1515;
+}
+.reset-feedback {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.reset-feedback.error {
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}
+.reset-feedback.success {
+  color: #166534;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+}
