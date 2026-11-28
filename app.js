@@ -172,7 +172,8 @@ const DEFAULT_DB_PEJABAT = {
     }
   ]
 };
-    const DEFAULT_USERS = [
+
+const DEFAULT_USERS = [
   {
     id: "USR-ADMIN",
     username: "admin",
@@ -193,6 +194,10 @@ const DEFAULT_DB_PEJABAT = {
   }
 ];
 
+function getGasUrl() {
+  return localStorage.getItem(GAS_URL_STORAGE_KEY) || DEFAULT_GAS_URL;
+}
+
 function normalizeUsers(rawUsers) {
   const cleanedList = (!Array.isArray(rawUsers) || !rawUsers.length)
     ? structuredClone(DEFAULT_USERS)
@@ -208,20 +213,6 @@ function normalizeUsers(rawUsers) {
 
   const hasAdmin = cleanedList.some(u => u && String(u.username || "").toLowerCase() === "admin");
   return hasAdmin ? cleanedList : [structuredClone(DEFAULT_USERS[0]), ...cleanedList];
-}
-  }
-];
-
-function getGasUrl() {
-  return localStorage.getItem(GAS_URL_STORAGE_KEY) || DEFAULT_GAS_URL;
-}
-
-function normalizeUsers(rawUsers) {
-  if (!Array.isArray(rawUsers) || !rawUsers.length) {
-    return structuredClone(DEFAULT_USERS);
-  }
-  const hasAdmin = rawUsers.some(u => u && String(u.username || "").toLowerCase() === "admin");
-  return hasAdmin ? rawUsers : [structuredClone(DEFAULT_USERS[0]), ...rawUsers];
 }
 
 function normalizePejabatDb(rawDb) {
@@ -363,6 +354,17 @@ document.getElementById("btnSubmitResetPassword").addEventListener("click", asyn
   targetUser.password = newPass;
   localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersList));
 
+  const targetEmail = String(targetUser.email || "").trim();
+  const subjectText = encodeURIComponent("Reset Password Akun SI JAK HAN");
+  const bodyText = encodeURIComponent(
+    `Halo ${targetUser.namaTampilan || targetUser.username},\n\n` +
+    `Password untuk akun SI JAK HAN Anda telah diperbarui.\n` +
+    `Username : ${targetUser.username}\n` +
+    `Password Baru : ${newPass}\n\n` +
+    `Segera login dan ganti password Anda secara berkala.`
+  );
+
+  let emailTerkirimOtomatis = false;
   const gasUrl = getGasUrl();
   if (gasUrl) {
     try {
@@ -370,8 +372,30 @@ document.getElementById("btnSubmitResetPassword").addEventListener("click", asyn
         method: "POST",
         body: JSON.stringify({ action: "saveUsers", payload: usersList })
       });
+      if (targetEmail) {
+        const mailRes = await fetch(gasUrl, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "sendResetEmail",
+            payload: {
+              to: targetEmail,
+              username: targetUser.username,
+              namaTampilan: targetUser.namaTampilan || targetUser.username,
+              newPassword: newPass
+            }
+          })
+        });
+        try {
+          const mailJson = await mailRes.json();
+          if (mailJson && (mailJson.status === "ok" || mailJson.sent === true)) {
+            emailTerkirimOtomatis = true;
+          }
+        } catch (_) {
+          // Abaikan bila respons GAS bukan JSON
+        }
+      }
     } catch (err) {
-      console.warn("Gagal sinkron password baru ke Google Sheets:", err);
+      console.warn("Gagal sinkron password baru / kirim email ke Google Sheets:", err);
     }
   }
 
@@ -379,7 +403,24 @@ document.getElementById("btnSubmitResetPassword").addEventListener("click", asyn
   document.getElementById("loginPassword").value = "";
   document.getElementById("resetRecoveryCode").value = "";
   document.getElementById("resetNewPassword").value = "";
-  showResetFeedback(`Password untuk "${targetUser.username}" berhasil diperbarui. Silakan login dengan password baru.`, false);
+
+  if (targetEmail && !emailTerkirimOtomatis) {
+    window.open(`mailto:${encodeURIComponent(targetEmail)}?subject=${subjectText}&body=${bodyText}`, "_blank");
+    showResetFeedback(
+      `Password untuk "${targetUser.username}" diperbarui dan draf email ke ${targetEmail} dibuka.`,
+      false
+    );
+  } else if (targetEmail && emailTerkirimOtomatis) {
+    showResetFeedback(
+      `Password untuk "${targetUser.username}" berhasil diperbarui dan dikirim ke email ${targetEmail}.`,
+      false
+    );
+  } else {
+    showResetFeedback(
+      `Password untuk "${targetUser.username}" berhasil diperbarui (alamat email akun belum diisi di Manajemen Akun).`,
+      false
+    );
+  }
 });
 
 document.getElementById("btnLogout").addEventListener("click", () => {
@@ -1845,6 +1886,7 @@ function renderUsersTable() {
       <td><input type="text" class="u-username" value="${escAttr(u.username)}" ${u.id === "USR-ADMIN" ? "readonly" : ""} /></td>
       <td><input type="text" class="u-password" value="${escAttr(u.password)}" /></td>
       <td><input type="text" class="u-nama" value="${escAttr(u.namaTampilan)}" /></td>
+      <td><input type="email" class="u-email" placeholder="nama@kemhan.go.id" value="${escAttr(u.email || "")}" /></td>
       <td>
         <select class="u-role" ${u.id === "USR-ADMIN" ? "disabled" : ""}>
           <option value="admin" ${u.role === "admin" ? "selected" : ""}>Administrator (Semua)</option>
@@ -1871,6 +1913,7 @@ document.getElementById("btnTambahUser").addEventListener("click", () => {
     username: "satker" + (usersList.length + 1),
     password: "kemhan2027",
     namaTampilan: "Admin Satker Baru",
+    email: "",
     role: "satker",
     eselon2Id: e2Opts[0]?.id || ""
   });
@@ -1890,6 +1933,7 @@ document.getElementById("btnSimpanUsers").addEventListener("click", async () => 
     username: tr.querySelector(".u-username").value.trim(),
     password: tr.querySelector(".u-password").value.trim(),
     namaTampilan: tr.querySelector(".u-nama").value.trim(),
+    email: tr.querySelector(".u-email").value.trim(),
     role: tr.querySelector(".u-role").value,
     eselon2Id: tr.querySelector(".u-e2").value
   })).filter(u => u.username && u.password));
@@ -1907,7 +1951,7 @@ document.getElementById("btnSimpanUsers").addEventListener("click", async () => 
       console.warn("Gagal sinkron akun ke Google Sheets:", err);
     }
   }
-  alert("Daftar akun pengguna & hak akses berhasil disimpan.");
+  alert("Daftar akun pengguna, email & hak akses berhasil disimpan.");
 });
 
 // ==========================================
