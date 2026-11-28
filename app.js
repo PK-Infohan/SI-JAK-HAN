@@ -172,13 +172,13 @@ const DEFAULT_DB_PEJABAT = {
     }
   ]
 };
-
-const DEFAULT_USERS = [
+    const DEFAULT_USERS = [
   {
     id: "USR-ADMIN",
     username: "admin",
     password: "adminkemhan",
-    namaTampilan: "Administrator Kemhan",
+    namaTampilan: "Super Admin",
+    email: "budiman.putra@kemhan.go.id",
     role: "admin",
     eselon2Id: ""
   },
@@ -187,8 +187,28 @@ const DEFAULT_USERS = [
     username: "infohan",
     password: "infohan123",
     namaTampilan: "Admin Satker Biro Infohan",
-    role: "satker",
+    email: "",
+    role: "admin",
     eselon2Id: "E2-INFOHAN"
+  }
+];
+
+function normalizeUsers(rawUsers) {
+  const cleanedList = (!Array.isArray(rawUsers) || !rawUsers.length)
+    ? structuredClone(DEFAULT_USERS)
+    : rawUsers.map(u => ({
+        id: u?.id || ("USR-" + Date.now()),
+        username: u?.username || "",
+        password: u?.password || "",
+        namaTampilan: u?.namaTampilan || "",
+        email: u?.email || "",
+        role: u?.role === "admin" ? "admin" : "satker",
+        eselon2Id: u?.eselon2Id || ""
+      }));
+
+  const hasAdmin = cleanedList.some(u => u && String(u.username || "").toLowerCase() === "admin");
+  return hasAdmin ? cleanedList : [structuredClone(DEFAULT_USERS[0]), ...cleanedList];
+}
   }
 ];
 
