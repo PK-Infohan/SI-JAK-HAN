@@ -768,9 +768,9 @@ function renderPerjanjianKinerja(data) {
       if (idx > 0) rowClasses.push("ind-sub-row");
       if (idx < inds.length - 1) rowClasses.push("ind-has-next");
 
-      lampiranRowsHtml += `
+     lampiranRowsHtml += `
         <tr class="${rowClasses.join(" ")}">
-          ${idx === 0 ? `<td rowspan="${inds.length}" style="text-align:center;">${sasaranNo}</td>` : ""}
+          ${idx === 0 ? `<td rowspan="${inds.length}" style="text-align:center;">${sasaranNo}.</td>` : ""}
           ${idx === 0 ? `<td rowspan="${inds.length}">${cleanSasaran}</td>` : ""}
           <td class="col-ind">
             <div class="ind-inline-wrap">
