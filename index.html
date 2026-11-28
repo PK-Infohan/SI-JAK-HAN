@@ -12,7 +12,14 @@
 
   <!-- HALAMAN LOGIN -->
   <section id="loginSection" class="login-wrapper">
-    <form id="loginForm">
+    <div class="login-card">
+      <div class="login-head">
+        <img src="logo.png" alt="Logo Kemhan" class="login-logo" />
+        <h1>Perjanjian Kinerja Kemhan RI</h1>
+        <p>Sistem Penyusunan & Arsip Digital Berjenjang</p>
+      </div>
+
+      <form id="loginForm">
         <label>Username</label>
         <input type="text" id="loginUsername" placeholder="Masukkan username..." required />
         <label>Password</label>
@@ -37,20 +44,6 @@
           <button type="button" id="btnSubmitResetPassword" class="btn btn-primary btn-sm">Simpan Password Baru</button>
         </div>
       </div>
-    <div class="login-card">
-      <div class="login-head">
-        <img src="logo.png" alt="Logo Kemhan" class="login-logo" />
-        <h1>Perjanjian Kinerja Kemhan RI</h1>
-        <p>Sistem Penyusunan & Arsip Digital Berjenjang</p>
-      </div>
-      <form id="loginForm">
-        <label>Username</label>
-        <input type="text" id="loginUsername" placeholder="Masukkan username..." required />
-        <label>Password</label>
-        <input type="password" id="loginPassword" placeholder="Masukkan password..." required />
-        <p id="loginError" class="login-error hidden"></p>
-        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:14px;">Masuk Aplikasi</button>
-      </form>
     </div>
   </section>
 
