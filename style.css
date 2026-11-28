@@ -130,7 +130,7 @@ textarea { resize: vertical; min-height: 46px; }
 }
 .sasaran-title { font-weight: 700; color: #6b1515; font-size: 13px; }
 
-/* Hirarki Master Pejabat */
+/* Hirarki Master Pejabat & Staf */
 .tree-eselon1 {
   border: 2px solid #6b1515;
   border-radius: 8px;
@@ -151,6 +151,11 @@ textarea { resize: vertical; min-height: 46px; }
   padding: 12px;
   background: #fff;
   margin-top: 12px;
+}
+.staf-box {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed #94a3b8;
 }
 .tree-badge {
   display: inline-block;
@@ -182,6 +187,35 @@ th { background: #e2e8f0; text-align: left; }
 .btn-danger { background: #b91c1c; color: #fff; }
 .btn-light { background: #f8fafc; color: #6b1515; }
 .btn-outline-light { background: transparent; border-color: #fff; color: #fff; }
+
+/* ==========================================
+   DAFTAR NOMINATIF PEJABAT & STAF
+   ========================================== */
+.nominatif-sheet {
+  background: #fff;
+  padding: 8px 4px;
+}
+.nominatif-judul {
+  text-align: center;
+  font-weight: 700;
+  font-size: 12pt;
+  line-height: 1.38;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  color: #000;
+}
+.nominatif-table th,
+.nominatif-table td {
+  font-size: 10.5pt;
+  line-height: 1.32;
+  color: #000;
+  border: 1px solid #000;
+}
+.nominatif-table th {
+  background: #f1f5f9;
+  font-weight: 700;
+  text-align: center;
+}
 
 /* ==========================================
    LEMBAR DOKUMEN RESMI (PORTRAIT A4, ARIAL 12)
@@ -595,29 +629,8 @@ body.printing-cover-only .lembaran {
   page-break-before: auto !important;
   break-before: auto !important;
 }
-.staf-box {
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px dashed #94a3b8;
-}
-.nominatif-sheet {
-  background: #fff;
-  padding: 6px 2px;
-}
-.nominatif-judul {
-  text-align: center;
-  font-weight: 700;
-  font-size: 12pt;
-  line-height: 1.38;
-  margin-bottom: 10px;
-  text-transform: uppercase;
-}
-.nominatif-table th,
-.nominatif-table td {
-  font-size: 10.5pt;
-  line-height: 1.32;
-}
 
+/* Mode cetak khusus saat menekan tombol "Cetak Daftar Nominatif" */
 body.printing-nominatif-only .topbar,
 body.printing-nominatif-only #formSection,
 body.printing-nominatif-only #coverSection,
