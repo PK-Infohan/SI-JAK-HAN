@@ -12,6 +12,31 @@
 
   <!-- HALAMAN LOGIN -->
   <section id="loginSection" class="login-wrapper">
+    <form id="loginForm">
+        <label>Username</label>
+        <input type="text" id="loginUsername" placeholder="Masukkan username..." required />
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="Masukkan password..." required />
+        <p id="loginError" class="login-error hidden"></p>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:14px;">Masuk Aplikasi</button>
+        <button type="button" id="btnBukaLupaPassword" class="btn btn-outline" style="width:100%;margin-top:8px;">Lupa Password?</button>
+      </form>
+
+      <div id="resetPasswordBox" class="reset-box hidden">
+        <h3>Reset Password Akun</h3>
+        <p class="muted">Masukkan username, kode pemulihan sistem, lalu tentukan password baru.</p>
+        <label>Username Akun</label>
+        <input type="text" id="resetUsername" placeholder="Contoh: admin" />
+        <label>Kode Pemulihan</label>
+        <input type="password" id="resetRecoveryCode" placeholder="Masukkan kode pemulihan..." />
+        <label>Password Baru</label>
+        <input type="password" id="resetNewPassword" placeholder="Minimal 6 karakter..." />
+        <p id="resetFeedback" class="reset-feedback hidden"></p>
+        <div class="toolbar-right" style="margin-top:12px;">
+          <button type="button" id="btnBatalResetPassword" class="btn btn-outline btn-sm">Batal</button>
+          <button type="button" id="btnSubmitResetPassword" class="btn btn-primary btn-sm">Simpan Password Baru</button>
+        </div>
+      </div>
     <div class="login-card">
       <div class="login-head">
         <img src="logo.png" alt="Logo Kemhan" class="login-logo" />
