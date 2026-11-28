@@ -32,6 +32,32 @@ body { margin: 0; background: #f1f5f9; color: #0f172a; font-size: 13px; }
   font-size: 12px;
   margin: 10px 0 0;
 }
+.reset-box {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #cbd5e1;
+}
+.reset-box h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  color: #6b1515;
+}
+.reset-feedback {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.reset-feedback.error {
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}
+.reset-feedback.success {
+  color: #166534;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+}
 
 /* Topbar & Layout Utama */
 .topbar {
@@ -185,6 +211,127 @@ th { background: #e2e8f0; text-align: left; }
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
 }
 
+/* ==========================================
+   COVER PK MODERN (AKSEN MARUN & EMAS - TERPISAH)
+   ========================================== */
+.cover-modern {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+  padding: 18mm 20mm !important;
+  border: 2px solid #6b1515 !important;
+  outline: 2px solid #c59b27;
+  outline-offset: -6mm;
+  background: #fff;
+}
+.cover-top-strip,
+.cover-bottom-strip {
+  width: 100%;
+  height: 5px;
+  background: linear-gradient(90deg, #c59b27 0%, #6b1515 20%, #6b1515 80%, #c59b27 100%);
+  border-radius: 2px;
+}
+.cover-header-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4mm;
+}
+.cover-logo {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+}
+.cover-instansi-tag {
+  font-size: 9.5pt;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  color: #6b1515 !important;
+  padding: 3px 12px;
+  border-top: 1px solid #c59b27;
+  border-bottom: 1px solid #c59b27;
+}
+.cover-center-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  max-width: 155mm;
+}
+.cover-judul-utama {
+  font-size: 18pt;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: #6b1515 !important;
+  line-height: 1.25;
+}
+.cover-emas-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin: 4px 0 6px;
+}
+.cover-emas-divider span {
+  flex: 1;
+  max-width: 62px;
+  height: 1.5px;
+  background: #c59b27;
+}
+.cover-emas-divider i {
+  font-style: normal;
+  font-size: 9pt;
+  color: #c59b27 !important;
+}
+.cover-subjudul,
+.cover-unit,
+.cover-setjen,
+.cover-tahun {
+  font-size: 12.5pt;
+  font-weight: 700;
+  line-height: 1.38;
+  text-transform: uppercase;
+  color: #000;
+}
+.cover-unit {
+  color: #6b1515 !important;
+  font-size: 13pt;
+}
+.cover-tahun {
+  margin-top: 4px;
+  color: #6b1515 !important;
+}
+.cover-ornamen-garis {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 58mm;
+}
+.cover-ornamen-garis .garis-emas {
+  width: 2px;
+  height: 78%;
+  background: #c59b27;
+  border-radius: 2px;
+}
+.cover-ornamen-garis .garis-marun {
+  width: 3.5px;
+  height: 100%;
+  background: #6b1515;
+  border-radius: 2px;
+}
+.cover-footer-modern {
+  font-size: 12pt;
+  font-weight: 700;
+  color: #000;
+  margin-bottom: 2mm;
+}
+
 /* Halaman 1: Margin Kiri & Kanan Seimbang Masing-Masing 3 (24mm kiri & 24mm kanan) */
 #lembaran1 {
   padding-top: 12mm;
@@ -229,7 +376,7 @@ th { background: #e2e8f0; text-align: left; }
   line-height: 1.38;
 }
 
-/* Blok Kanan Atas Lampiran: Di Sisi Kanan, Lebar Sesuai Teks, L Sejajar B & a Sejajar 7 */
+/* Blok Kanan Atas Lampiran */
 .lampiran-kanan-wrap {
   display: flex;
   justify-content: flex-end;
@@ -242,16 +389,6 @@ th { background: #e2e8f0; text-align: left; }
   text-align-last: justify;
   font-size: 10.5pt;
   line-height: 1.35;
-}
-.lampiran-baris-atas {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-}
-.lampiran-baris-bawah {
-  display: flex;
-  justify-content: space-between;
-  gap: 6px;
 }
 
 /* Isi Dokumen Halaman 1 */
@@ -415,7 +552,7 @@ th { background: #e2e8f0; text-align: left; }
 
 @media print {
   .no-print { display: none !important; }
-  body { background: #fff; }
+  body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .container { margin: 0; padding: 0; max-width: 100%; }
   .dokumen-wrapper { gap: 0; align-items: stretch; }
   .lembaran {
@@ -426,6 +563,12 @@ th { background: #e2e8f0; text-align: left; }
     padding: 6mm 8mm;
     margin: 0;
   }
+  .cover-modern {
+    min-height: 279mm;
+    border: 2px solid #6b1515 !important;
+    outline: 2px solid #c59b27 !important;
+    outline-offset: -6mm !important;
+  }
   #lembaran1 {
     padding-top: 6mm;
     padding-bottom: 6mm;
@@ -434,29 +577,21 @@ th { background: #e2e8f0; text-align: left; }
   }
   #lembaran2 { page-break-before: always; break-before: page; }
 }
-.reset-box {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid #cbd5e1;
+
+/* Mode cetak khusus saat menekan tombol "Cetak Cover Saja" */
+body.printing-cover-only .topbar,
+body.printing-cover-only #formSection,
+body.printing-cover-only #hasilSection,
+body.printing-cover-only #masterSection,
+body.printing-cover-only #arsipSection,
+body.printing-cover-only #usersSection,
+body.printing-cover-only #coverSection .card {
+  display: none !important;
 }
-.reset-box h3 {
-  margin: 0 0 4px;
-  font-size: 14px;
-  color: #6b1515;
+body.printing-cover-only #coverSection {
+  display: block !important;
 }
-.reset-feedback {
-  margin: 10px 0 0;
-  padding: 8px 10px;
-  border-radius: 6px;
-  font-size: 12px;
-}
-.reset-feedback.error {
-  color: #b91c1c;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-}
-.reset-feedback.success {
-  color: #166534;
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
+body.printing-cover-only .lembaran {
+  page-break-before: auto !important;
+  break-before: auto !important;
 }
