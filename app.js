@@ -5,6 +5,7 @@ const SESSION_STORAGE_KEY = "session_pk_kemhan_v1";
 const GAS_URL_STORAGE_KEY = "arsip_pk_gas_url_v1";
 const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbx-019tNPyfhFg9c4fo3pprUvgSXxbPn1Fcon97g32vGcdXAihUsan6YldfNslKMbrl/exec";
 const RECOVERY_CODE = "KEMHAN-PK-2026";
+const MASKED_PASS_PLACEHOLDER = "••••••••••••";
 
 // ==========================================
 // DATA AWAL ESELON I -> II -> III -> IV (+ STAF)
@@ -185,9 +186,9 @@ const DEFAULT_USERS = [
   },
   {
     id: "USR-INFOHAN",
-    username: "infohan",
+    username: "roinfohan",
     password: "infohan123",
-    namaTampilan: "Admin Satker Biro Infohan",
+    namaTampilan: "Admin Biro Infohan",
     email: "",
     role: "admin",
     eselon2Id: "E2-INFOHAN"
@@ -211,7 +212,7 @@ function normalizeUsers(rawUsers) {
         eselon2Id: u?.eselon2Id || ""
       }));
 
-  const hasAdmin = cleanedList.some(u => u && String(u.username || "").toLowerCase() === "admin");
+  const hasAdmin = cleanedList.some(u => u && String(u.username || "").trim().toLowerCase() === "admin");
   return hasAdmin ? cleanedList : [structuredClone(DEFAULT_USERS[0]), ...cleanedList];
 }
 
@@ -280,7 +281,7 @@ document.getElementById("loginForm").addEventListener("submit", e => {
   const pass = document.getElementById("loginPassword").value;
   const errEl = document.getElementById("loginError");
 
-  const found = usersList.find(u => u.username.toLowerCase() === uname && u.password === pass);
+  const found = usersList.find(u => u.username.trim().toLowerCase() === uname && u.password === pass);
   if (!found) {
     errEl.textContent = "Username atau password tidak sesuai.";
     errEl.classList.remove("hidden");
@@ -339,7 +340,7 @@ document.getElementById("btnSubmitResetPassword").addEventListener("click", asyn
   }
 
   usersList = normalizeUsers(usersList);
-  let targetUser = usersList.find(u => String(u.username || "").toLowerCase() === unameInput);
+  let targetUser = usersList.find(u => String(u.username || "").trim().toLowerCase() === unameInput);
 
   if (!targetUser && unameInput === "admin") {
     targetUser = structuredClone(DEFAULT_USERS[0]);
@@ -390,9 +391,7 @@ document.getElementById("btnSubmitResetPassword").addEventListener("click", asyn
           if (mailJson && (mailJson.status === "ok" || mailJson.sent === true)) {
             emailTerkirimOtomatis = true;
           }
-        } catch (_) {
-          // Abaikan bila respons GAS bukan JSON
-        }
+        } catch (_) {}
       }
     } catch (err) {
       console.warn("Gagal sinkron password baru / kirim email ke Google Sheets:", err);
@@ -1854,22 +1853,25 @@ function getAllEselon2Options() {
   });
   return opts;
 }
+
+function isProtectedAdminAccount(targetUser) {
+  const targetUname = String(targetUser?.username || "").trim().toLowerCase();
+  const targetId = String(targetUser?.id || "").trim().toUpperCase();
+  return targetUname === "admin" || targetId === "USR-ADMIN";
+}
+
 function canViewPasswordForRow(targetUser) {
   if (currentUser?.role !== "admin") {
     return false;
   }
 
   const viewerUname = String(currentUser?.username || "").trim().toLowerCase();
-  const targetUname = String(targetUser?.username || "").trim().toLowerCase();
-  const targetId = String(targetUser?.id || "").trim().toUpperCase();
-
   if (viewerUname === "admin") {
     return true;
   }
 
   if (viewerUname === "roinfohan") {
-    const isTargetAdmin = targetUname === "admin" || targetId === "USR-ADMIN";
-    return !isTargetAdmin;
+    return !isProtectedAdminAccount(targetUser);
   }
 
   return false;
@@ -1894,33 +1896,35 @@ function renderUsersTable() {
   const e2Opts = getAllEselon2Options();
 
   tbody.innerHTML = usersList.map((u, idx) => {
-    const showToggleBtn = canViewPasswordForRow(u);
+    const canSeeThisPass = canViewPasswordForRow(u);
+    const isAdminRow = isProtectedAdminAccount(u);
+    const displayedPassValue = canSeeThisPass ? escAttr(u.password) : MASKED_PASS_PLACEHOLDER;
 
     return `
       <tr data-idx="${idx}">
-        <td><input type="text" class="u-username" value="${escAttr(u.username)}" ${u.id === "USR-ADMIN" ? "readonly" : ""} /></td>
+        <td><input type="text" class="u-username" value="${escAttr(u.username)}" ${isAdminRow ? "readonly" : ""} /></td>
         <td>
           <div style="display:flex;gap:6px;align-items:center;">
-            <input type="password" class="u-password" value="${escAttr(u.password)}" autocomplete="off" />
-            ${showToggleBtn ? `<button type="button" class="btn btn-outline btn-sm btn-toggle-pass" onclick="toggleLihatPasswordAkun(${idx})">Lihat</button>` : ""}
+            <input type="password" class="u-password" value="${displayedPassValue}" ${!canSeeThisPass ? "readonly" : ""} autocomplete="off" />
+            ${canSeeThisPass ? `<button type="button" class="btn btn-outline btn-sm btn-toggle-pass" onclick="toggleLihatPasswordAkun(${idx})">Lihat</button>` : ""}
           </div>
         </td>
-        <td><input type="text" class="u-nama" value="${escAttr(u.namaTampilan)}" /></td>
-        <td><input type="email" class="u-email" placeholder="nama@kemhan.go.id" value="${escAttr(u.email || "")}" /></td>
+        <td><input type="text" class="u-nama" value="${escAttr(u.namaTampilan)}" ${isAdminRow && !canSeeThisPass ? "readonly" : ""} /></td>
+        <td><input type="email" class="u-email" placeholder="nama@kemhan.go.id" value="${escAttr(u.email || "")}" ${isAdminRow && !canSeeThisPass ? "readonly" : ""} /></td>
         <td>
-          <select class="u-role" ${u.id === "USR-ADMIN" ? "disabled" : ""}>
+          <select class="u-role" ${isAdminRow ? "disabled" : ""}>
             <option value="admin" ${u.role === "admin" ? "selected" : ""}>Administrator (Semua)</option>
             <option value="satker" ${u.role === "satker" ? "selected" : ""}>Admin Satker (Per Unit)</option>
           </select>
         </td>
         <td>
-          <select class="u-e2">
+          <select class="u-e2" ${isAdminRow ? "disabled" : ""}>
             <option value="">-- Semua Unit (Khusus Administrator) --</option>
             ${e2Opts.map(o => `<option value="${o.id}" ${u.eselon2Id === o.id ? "selected" : ""}>${o.label}</option>`).join("")}
           </select>
         </td>
         <td style="text-align:center;">
-          ${u.id !== "USR-ADMIN" ? `<button type="button" class="btn btn-danger btn-sm" onclick="hapusUser(${idx})">×</button>` : "-"}
+          ${!isAdminRow ? `<button type="button" class="btn btn-danger btn-sm" onclick="hapusUser(${idx})">×</button>` : "-"}
         </td>
       </tr>
     `;
@@ -1942,6 +1946,8 @@ document.getElementById("btnTambahUser").addEventListener("click", () => {
 });
 
 window.hapusUser = idx => {
+  const target = usersList[idx];
+  if (isProtectedAdminAccount(target)) return;
   if (!confirm("Hapus akun pengguna ini?")) return;
   usersList.splice(idx, 1);
   renderUsersTable();
@@ -1949,15 +1955,24 @@ window.hapusUser = idx => {
 
 document.getElementById("btnSimpanUsers").addEventListener("click", async () => {
   const rows = [...document.querySelectorAll("#usersTableBody tr")];
-  usersList = normalizeUsers(rows.map((tr, i) => ({
-    id: usersList[i]?.id || ("USR-" + Date.now() + "-" + i),
-    username: tr.querySelector(".u-username").value.trim(),
-    password: tr.querySelector(".u-password").value.trim(),
-    namaTampilan: tr.querySelector(".u-nama").value.trim(),
-    email: tr.querySelector(".u-email").value.trim(),
-    role: tr.querySelector(".u-role").value,
-    eselon2Id: tr.querySelector(".u-e2").value
-  })).filter(u => u.username && u.password));
+  usersList = normalizeUsers(rows.map((tr, i) => {
+    const existingUser = usersList[i] || {};
+    const canEditThisPass = canViewPasswordForRow(existingUser);
+    const rawInputPass = tr.querySelector(".u-password").value.trim();
+    const finalPass = (!canEditThisPass || rawInputPass === MASKED_PASS_PLACEHOLDER)
+      ? (existingUser.password || "")
+      : rawInputPass;
+
+    return {
+      id: existingUser.id || ("USR-" + Date.now() + "-" + i),
+      username: tr.querySelector(".u-username").value.trim(),
+      password: finalPass,
+      namaTampilan: tr.querySelector(".u-nama").value.trim(),
+      email: tr.querySelector(".u-email").value.trim(),
+      role: tr.querySelector(".u-role").value,
+      eselon2Id: tr.querySelector(".u-e2").value
+    };
+  }).filter(u => u.username && u.password));
 
   localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersList));
 
