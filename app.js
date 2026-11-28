@@ -1317,7 +1317,7 @@ document.getElementById("btnCetakNominatif")?.addEventListener("click", () => {
 // ==========================================
 // MASTER PEJABAT & STAF BERJENJANG (SESUAI ROLE)
 // ==========================================
-function renderStafBlockHtml(stafList = [], scopeType, e1Idx, e2Idx = -1, bagIdx = -1, subIdx = -1) {
+function renderStafBlockHtml(stafList = [], scopeType, e1Idx, e2Idx, bagIdx = -1, subIdx = -1) {
   const rowsHtml = (stafList || []).map((staf, sIdx) => `
     <tr data-staf-idx="${sIdx}">
       <td><input type="text" class="m-staf-nama" placeholder="Nama lengkap & gelar..." value="${escAttr(staf.nama || "")}" /></td>
@@ -1355,18 +1355,14 @@ function renderStafBlockHtml(stafList = [], scopeType, e1Idx, e2Idx = -1, bagIdx
 }
 
 function getStafTargetArray(scopeType, e1Idx, e2Idx, bagIdx, subIdx) {
-  const e1 = dbPejabat.eselon1List?.[e1Idx];
-  if (!e1) return null;
-  if (scopeType === "e1") return (e1.stafList = e1.stafList || []);
-  const e2 = e1.eselon2List?.[e2Idx];
+  const e2 = dbPejabat.eselon1List?.[e1Idx]?.eselon2List?.[e2Idx];
   if (!e2) return null;
   if (scopeType === "e2") return (e2.stafList = e2.stafList || []);
-  const bag = e2.bagianList?.[bagIdx];
-  if (!bag) return null;
-  if (scopeType === "bag") return (bag.stafList = bag.stafList || []);
-  const sub = bag.subbagList?.[subIdx];
-  if (!sub) return null;
-  if (scopeType === "sub") return (sub.stafList = sub.stafList || []);
+  if (scopeType === "sub") {
+    const sub = e2.bagianList?.[bagIdx]?.subbagList?.[subIdx];
+    if (!sub) return null;
+    return (sub.stafList = sub.stafList || []);
+  }
   return null;
 }
 
@@ -1441,7 +1437,6 @@ function renderMasterTree() {
             <input type="text" class="m-e1-pangkat" placeholder="Pangkat/Korps/Gol/Ruang & NIP/NRP..." value="${escAttr(e1.pangkatNrpNip)}" />
           </div>
         </div>
-        ${renderStafBlockHtml(e1.stafList, "e1", e1Idx)}
       `;
     } else {
       html += `<strong>Unit Kerja Induk: ${e1.namaUnit}</strong>`;
@@ -1511,34 +1506,33 @@ function renderMasterTree() {
               </div>
             </div>
 
-            <div class="table-wrap">
-              <table class="subbag-master-table">
-                <thead>
-                  <tr>
-                    <th style="width:24%;">Nama Sub Bagian (Eselon IV)</th>
-                    <th style="width:28%;">Jabatan Lengkap (Untuk Judul & TTD)</th>
-                    <th style="width:22%;">Nama Pejabat Kasubbag</th>
-                    <th style="width:20%;">Pangkat/Korps/Gol/Ruang & NIP/NRP</th>
-                    <th style="width:6%;">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${(bag.subbagList || []).map((sub, subIdx) => `
-                    <tr data-sub-idx="${subIdx}">
-                      <td><input type="text" class="m-sub-nama" value="${escAttr(sub.namaSubbag)}" /></td>
-                      <td><input type="text" class="m-sub-jabatan" value="${escAttr(sub.jabatanKasubbag)}" /></td>
-                      <td><input type="text" class="m-sub-pejabat" placeholder="Input nama pejabat..." value="${escAttr(sub.namaPejabat)}" /></td>
-                      <td><input type="text" class="m-sub-pangkat" placeholder="Pangkat/Korps/Gol/Ruang & NIP/NRP..." value="${escAttr(sub.pangkatNrpNip)}" /></td>
-                      <td style="text-align:center;">
-                        <button type="button" class="btn btn-danger btn-sm" onclick="hapusSubbag(${e1Idx}, ${e2Idx}, ${bagIdx}, ${subIdx})">×</button>
-                      </td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            </div>
-
-            ${renderStafBlockHtml(bag.stafList, "bag", e1Idx, e2Idx, bagIdx)}
+            ${(bag.subbagList || []).map((sub, subIdx) => `
+              <div class="box mt-20 subbag-block" data-sub-idx="${subIdx}">
+                <div class="section-head">
+                  <strong>Sub Bagian (Eselon IV) #${subIdx + 1}</strong>
+                  ${bag.subbagList.length > 1 ? `<button type="button" class="btn btn-danger btn-sm" onclick="hapusSubbag(${e1Idx}, ${e2Idx}, ${bagIdx}, ${subIdx})">Hapus Sub Bagian</button>` : ""}
+                </div>
+                <div class="grid-4">
+                  <div>
+                    <label>Nama Sub Bagian (Eselon IV)</label>
+                    <input type="text" class="m-sub-nama" value="${escAttr(sub.namaSubbag)}" />
+                  </div>
+                  <div>
+                    <label>Jabatan Lengkap (Untuk Judul & TTD)</label>
+                    <input type="text" class="m-sub-jabatan" value="${escAttr(sub.jabatanKasubbag)}" />
+                  </div>
+                  <div>
+                    <label>Nama Pejabat Kasubbag</label>
+                    <input type="text" class="m-sub-pejabat" placeholder="Input nama pejabat..." value="${escAttr(sub.namaPejabat)}" />
+                  </div>
+                  <div>
+                    <label>Pangkat/Korps/Golongan/Ruang & NIP/NRP</label>
+                    <input type="text" class="m-sub-pangkat" placeholder="Pangkat/Korps/Gol/Ruang & NIP/NRP..." value="${escAttr(sub.pangkatNrpNip)}" />
+                  </div>
+                </div>
+                ${renderStafBlockHtml(sub.stafList, "sub", e1Idx, e2Idx, bagIdx, subIdx)}
+              </div>
+            `).join("")}
           </div>
         `;
       });
@@ -1566,7 +1560,6 @@ function syncDomToDbPejabat() {
       e1.jabatanPimpinan = e1Card.querySelector(".m-e1-jabatan").value.trim();
       e1.namaPejabat = e1Card.querySelector(".m-e1-nama").value.trim();
       e1.pangkatNrpNip = e1Card.querySelector(".m-e1-pangkat").value.trim();
-      e1.stafList = readDirectStafRows(e1Card);
     }
 
     const e2Cards = [...e1Card.querySelectorAll(".tree-eselon2")];
@@ -1584,7 +1577,7 @@ function syncDomToDbPejabat() {
       const bagCards = [...e2Card.querySelectorAll(".tree-bagian")];
       e2.bagianList = bagCards.map((bagCard, bagIdx) => {
         const oldBag = (e2.bagianList || [])[bagIdx] || {};
-        const subRows = [...bagCard.querySelectorAll(".subbag-master-table tbody tr")];
+        const subBlocks = [...bagCard.querySelectorAll(".subbag-block")];
 
         return {
           id: oldBag.id || ("BAG-" + Date.now() + "-" + bagIdx),
@@ -1592,16 +1585,16 @@ function syncDomToDbPejabat() {
           jabatanKabag: bagCard.querySelector(".m-bag-jabatan").value.trim(),
           namaKabag: bagCard.querySelector(".m-bag-nama-pejabat").value.trim(),
           pangkatKabag: bagCard.querySelector(".m-bag-pangkat").value.trim(),
-          stafList: readDirectStafRows(bagCard),
-          subbagList: subRows.map((tr, subIdx) => {
+          stafList: [],
+          subbagList: subBlocks.map((subCard, subIdx) => {
             const oldSub = (oldBag.subbagList || [])[subIdx] || {};
             return {
               id: oldSub.id || ("SUB-" + Date.now() + "-" + subIdx),
-              namaSubbag: tr.querySelector(".m-sub-nama").value.trim(),
-              jabatanKasubbag: tr.querySelector(".m-sub-jabatan").value.trim(),
-              namaPejabat: tr.querySelector(".m-sub-pejabat").value.trim(),
-              pangkatNrpNip: tr.querySelector(".m-sub-pangkat").value.trim(),
-              stafList: Array.isArray(oldSub.stafList) ? oldSub.stafList : []
+              namaSubbag: subCard.querySelector(".m-sub-nama").value.trim(),
+              jabatanKasubbag: subCard.querySelector(".m-sub-jabatan").value.trim(),
+              namaPejabat: subCard.querySelector(".m-sub-pejabat").value.trim(),
+              pangkatNrpNip: subCard.querySelector(".m-sub-pangkat").value.trim(),
+              stafList: readDirectStafRows(subCard)
             };
           })
         };
