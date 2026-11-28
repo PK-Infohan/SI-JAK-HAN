@@ -4,6 +4,7 @@ const USERS_STORAGE_KEY = "users_pk_kemhan_v1";
 const SESSION_STORAGE_KEY = "session_pk_kemhan_v1";
 const GAS_URL_STORAGE_KEY = "arsip_pk_gas_url_v1";
 const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzX0lJ4554NyCUeRKr5ms_m3a7mv5j0eJf8-H6pPtMKTlmTH1Y86ZHFVxcpnrasnVI2/exec";
+const RECOVERY_CODE = "KEMHAN-PK-2026";
 
 // ==========================================
 // DATA AWAL ESELON I -> II -> III -> IV
@@ -224,7 +225,7 @@ function findEselon2Location(e2Id) {
 }
 
 // ==========================================
-// OTENTIKASI & HAK AKSES (ADMIN VS ADMIN SATKER)
+// OTENTIKASI, LUPA PASSWORD & HAK AKSES
 // ==========================================
 document.getElementById("loginForm").addEventListener("submit", e => {
   e.preventDefault();
@@ -243,6 +244,86 @@ document.getElementById("loginForm").addEventListener("submit", e => {
   currentUser = found;
   sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(currentUser));
   initAppAfterLogin();
+});
+
+const resetPasswordBox = document.getElementById("resetPasswordBox");
+const resetFeedback = document.getElementById("resetFeedback");
+
+function showResetFeedback(message, isError = true) {
+  resetFeedback.textContent = message;
+  resetFeedback.classList.remove("hidden", "error", "success");
+  resetFeedback.classList.add(isError ? "error" : "success");
+}
+
+document.getElementById("btnBukaLupaPassword").addEventListener("click", () => {
+  const currentLoginUname = document.getElementById("loginUsername").value.trim();
+  if (currentLoginUname) {
+    document.getElementById("resetUsername").value = currentLoginUname;
+  }
+  resetFeedback.classList.add("hidden");
+  resetPasswordBox.classList.remove("hidden");
+});
+
+document.getElementById("btnBatalResetPassword").addEventListener("click", () => {
+  resetPasswordBox.classList.add("hidden");
+  resetFeedback.classList.add("hidden");
+  document.getElementById("resetRecoveryCode").value = "";
+  document.getElementById("resetNewPassword").value = "";
+});
+
+document.getElementById("btnSubmitResetPassword").addEventListener("click", async () => {
+  const unameInput = document.getElementById("resetUsername").value.trim().toLowerCase();
+  const codeInput = document.getElementById("resetRecoveryCode").value.trim();
+  const newPass = document.getElementById("resetNewPassword").value.trim();
+
+  if (!unameInput || !codeInput || !newPass) {
+    showResetFeedback("Lengkapi username, kode pemulihan, dan password baru.", true);
+    return;
+  }
+
+  if (codeInput !== RECOVERY_CODE) {
+    showResetFeedback("Kode pemulihan tidak sesuai.", true);
+    return;
+  }
+
+  if (newPass.length < 6) {
+    showResetFeedback("Password baru minimal 6 karakter.", true);
+    return;
+  }
+
+  usersList = normalizeUsers(usersList);
+  let targetUser = usersList.find(u => String(u.username || "").toLowerCase() === unameInput);
+
+  if (!targetUser && unameInput === "admin") {
+    targetUser = structuredClone(DEFAULT_USERS[0]);
+    usersList.unshift(targetUser);
+  }
+
+  if (!targetUser) {
+    showResetFeedback("Username tidak ditemukan dalam daftar akun.", true);
+    return;
+  }
+
+  targetUser.password = newPass;
+  localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersList));
+
+  const gasUrl = getGasUrl();
+  if (gasUrl) {
+    try {
+      await fetch(gasUrl, {
+        method: "POST",
+        body: JSON.stringify({ action: "saveUsers", payload: usersList })
+      });
+    } catch (err) {
+      console.warn("Gagal sinkron password baru ke Google Sheets:", err);
+    }
+  }
+
+  document.getElementById("loginUsername").value = targetUser.username;
+  document.getElementById("loginPassword").value = "";
+  document.getElementById("resetRecoveryCode").value = "";
+  document.getElementById("resetNewPassword").value = "";
+  showResetFeedback(`Password untuk "${targetUser.username}" berhasil diperbarui. Silakan login dengan password baru.`, false);
 });
 
 document.getElementById("btnLogout").addEventListener("click", () => {
@@ -717,7 +798,7 @@ function renderPerjanjianKinerja(data) {
   const tahunLampiran = data.lampiranTahun || data.tahun;
   const satkerLampiran = data.eselon2 || data.eselon1 || "Biro Informasi Pertahanan";
 
- const lampiranKananHtml = `
+  const lampiranKananHtml = `
     <div class="lampiran-kanan-wrap">
       <div class="lampiran-kanan-atas">
         <span>Lampiran${sisipanTeks} Perjanjian Kinerja</span><br />
