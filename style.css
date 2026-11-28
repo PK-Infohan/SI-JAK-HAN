@@ -595,3 +595,48 @@ body.printing-cover-only .lembaran {
   page-break-before: auto !important;
   break-before: auto !important;
 }
+.staf-box {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #94a3b8;
+}
+.nominatif-sheet {
+  background: #fff;
+  padding: 6px 2px;
+}
+.nominatif-judul {
+  text-align: center;
+  font-weight: 700;
+  font-size: 12pt;
+  line-height: 1.38;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+.nominatif-table th,
+.nominatif-table td {
+  font-size: 10.5pt;
+  line-height: 1.32;
+}
+
+body.printing-nominatif-only .topbar,
+body.printing-nominatif-only #formSection,
+body.printing-nominatif-only #coverSection,
+body.printing-nominatif-only #hasilSection,
+body.printing-nominatif-only #arsipSection,
+body.printing-nominatif-only #usersSection,
+body.printing-nominatif-only #masterSection .section-head,
+body.printing-nominatif-only #masterTreeContainer,
+body.printing-nominatif-only #masterSection .form-footer,
+body.printing-nominatif-only #rekapPejabatWrapper,
+body.printing-nominatif-only #daftarNominatifSection .section-head {
+  display: none !important;
+}
+body.printing-nominatif-only #masterSection,
+body.printing-nominatif-only #daftarNominatifSection {
+  display: block !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: #fff !important;
+}
