@@ -1149,7 +1149,84 @@ function renderPerjanjianKinerja(data) {
         PERNYATAAN PERJANJIAN KINERJA<br />
         ${judulJabatanP1}<br />
         TAHUN ${data.tahun}
+    </div>
+const namaKegiatanL3 = data.unitKegiatanLabel || data.bagian || data.eselon2 || data.eselon1 || "-";
+  const sasaranUtamaL3 = (data.sasaranList || [])
+    .map((sObj, i) => `${i + 1}. ${String(sObj.sasaran || "").replace(/^\s*\d+[\.\)]\s*/, "")}`)
+    .filter(Boolean)
+    .join("<br />") || "-";
+
+  const indikatorUtamaL3 = (data.sasaranList || [])
+    .flatMap(sObj => (sObj.indikatorList || []).map((ind, idx) => `${idx + 1}. ${String(ind.indikator || "").replace(/^\s*(?:\d+[\.\)]|-)\s*/, "")}`))
+    .filter(Boolean)
+    .join("<br /><br />") || "-";
+
+  const outputRowsL3 = kegList.length ? kegList : [{ uraian: "-", anggaran: 0 }];
+  const firstIndTargetL3 = (data.sasaranList?.[0]?.indikatorList?.[0]?.target) || "-";
+
+  const lampiran3RowsHtml = outputRowsL3.map((k, idx) => {
+    const cleanOutput = String(k.uraian || "-").replace(/^\s*(?:\d+[\.\)]|-)\s*/, "");
+    const targetAngka = idx === 0 ? firstIndTargetL3 : "-";
+    return `
+      <tr>
+        ${idx === 0 ? `<td rowspan="${outputRowsL3.length}" style="text-align:center;">1</td>` : ""}
+        ${idx === 0 ? `<td rowspan="${outputRowsL3.length}">${namaKegiatanL3}</td>` : ""}
+        ${idx === 0 ? `<td rowspan="${outputRowsL3.length}">${sasaranUtamaL3}</td>` : ""}
+        ${idx === 0 ? `<td rowspan="${outputRowsL3.length}">${indikatorUtamaL3}</td>` : ""}
+        <td>${idx + 1}. ${cleanOutput}</td>
+        <td style="text-align:center;">${targetAngka}</td>
+        <td style="text-align:center;">100%</td>
+        <td style="text-align:center;">Laporan</td>
+        <td class="col-rp" style="white-space:nowrap;">${formatRpDash(k.anggaran)}</td>
+      </tr>
+    `;
+  }).join("");
+
+  const lembaran3Html = `
+    <div id="lembaran3" class="lembaran lembaran-landscape">
+      <div class="judul-pk">
+        PERJANJIAN KINERJA<br />
+        ${judulJabatanP1}<br />
+        TAHUN ${data.tahun}
       </div>
+
+      <table class="lampiran-table lampiran3-table">
+        <thead>
+          <tr>
+            <th rowspan="2" style="width:36px;">No.</th>
+            <th rowspan="2" style="width:11%;">Nama Kegiatan</th>
+            <th rowspan="2" style="width:16%;">Sasaran Kegiatan</th>
+            <th rowspan="2" style="width:20%;">Indikator Kinerja</th>
+            <th rowspan="2" style="width:20%;">Output Indikator Kinerja Kegiatan</th>
+            <th colspan="2">Target Kinerja</th>
+            <th rowspan="2" style="width:7%;">Satuan Volume</th>
+            <th rowspan="2" style="width:12%;">Jumlah Anggaran Rp</th>
+          </tr>
+          <tr>
+            <th style="width:5%;">Jumlah</th>
+            <th style="width:5%;">%</th>
+          </tr>
+          <tr class="kol-nomor-bar">
+            <th>1</th>
+            <th>2</th>
+            <th>3</th>
+            <th>4</th>
+            <th>5</th>
+            <th>6</th>
+            <th>7</th>
+            <th>8</th>
+            <th>9</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${lampiran3RowsHtml}
+        </tbody>
+      </table>
+
+      ${ttdBlokHtml}
+    </div>
+  `;
+
 
       <div class="doc-body-block">
         <p class="paragraf">Dalam rangka mewujudkan manajemen pemerintahan yang efektif, transparan dan akuntabel serta berorientasi pada hasil, kami yang bertanda tangan di bawah ini:</p>
