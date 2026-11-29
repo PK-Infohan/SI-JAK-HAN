@@ -702,6 +702,50 @@ th { background: #e2e8f0; text-align: left; }
     min-height: auto !important;
     padding: 6mm 8mm !important;
   }
+  #lembaran3.lembaran-landscape .judul-pk {
+    margin: 6px 0 8px !important;
+    font-size: 11pt !important;
+    line-height: 1.25 !important;
+  }
+
+  #lembaran3.lembaran-landscape .lampiran3-table th,
+  #lembaran3.lembaran-landscape .lampiran3-table td {
+    font-size: 8.2pt !important;
+    line-height: 1.22 !important;
+    padding: 3px 4px !important;
+  }
+
+  #lembaran3.lembaran-landscape .l3-line,
+  #lembaran3.lembaran-landscape .l3-no,
+  #lembaran3.lembaran-landscape .l3-text {
+    line-height: 1.22 !important;
+  }
+
+  #lembaran3.lembaran-landscape .l3-line + .l3-line {
+    margin-top: 2px !important;
+  }
+
+  #lembaran3.lembaran-landscape .ttd-row {
+    margin-top: 10px !important;
+    gap: 16px !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  #lembaran3.lembaran-landscape .ttd-bottom {
+    padding-top: 4px !important;
+  }
+
+  #lembaran3.lembaran-landscape .ttd-space {
+    height: 44px !important;
+  }
+
+  #lembaran3.lembaran-landscape .ttd-jabatan,
+  #lembaran3.lembaran-landscape .ttd-nama,
+  #lembaran3.lembaran-landscape .ttd-pangkat {
+    font-size: 10.5pt !important;
+    line-height: 1.25 !important;
+  }
 }
 
 /* Mode cetak khusus saat menekan tombol "Cetak Cover Saja" */
