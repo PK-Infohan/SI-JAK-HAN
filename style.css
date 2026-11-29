@@ -418,7 +418,7 @@ th { background: #e2e8f0; text-align: left; }
   line-height: 1.38;
 }
 
-/* Blok Kanan Atas Lampiran (Fleksibel untuk Nama Satker Panjang) */
+/* Blok Kanan Atas Lampiran (Justify & menyesuaikan unit Eselon II) */
 .lampiran-kanan-wrap {
   display: flex;
   justify-content: flex-end;
@@ -429,8 +429,8 @@ th { background: #e2e8f0; text-align: left; }
   min-width: 245px;
   max-width: 360px;
   width: auto;
-  text-align: left;
-  text-align-last: auto;
+  text-align: justify;
+  text-align-last: justify;
   font-size: 10.5pt;
   line-height: 1.35;
 }
