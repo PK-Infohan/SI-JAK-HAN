@@ -1067,10 +1067,19 @@ function renderPerjanjianKinerja(data) {
   const tahunLampiran = data.lampiranTahun || data.tahun;
   const satkerLampiran = data.eselon2 || data.eselon1 || "Biro Infohan Setjen Kemhan";
 
-  const lampiranKananHtml = `
+  const lampiran1KananHtml = `
     <div class="lampiran-kanan-wrap">
       <div class="lampiran-kanan-atas">
-        <span>Lampiran${sisipanTeks} Perjanjian Kinerja</span><br />
+        <span>Lampiran I Perjanjian Kinerja</span><br />
+        <span>${satkerLampiran} Tahun ${tahunLampiran}</span>
+      </div>
+    </div>
+  `;
+
+  const lampiran2KananHtml = `
+    <div class="lampiran-kanan-wrap">
+      <div class="lampiran-kanan-atas">
+        <span>Lampiran II Perjanjian Kinerja</span><br />
         <span>${satkerLampiran} Tahun ${tahunLampiran}</span>
       </div>
     </div>
