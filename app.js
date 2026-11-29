@@ -988,7 +988,7 @@ function populateFormFromData(data) {
 }
 
 // ==========================================
-// RENDER DOKUMEN PK 2 HALAMAN TERPISAH
+// RENDER DOKUMEN PK 3 LEMBARAN (PORTRAIT + LANDSCAPE)
 // ==========================================
 function formatJudulJabatanPk(jabatanStr) {
   const raw = String(jabatanStr || "").trim().replace(/\bhubungan\b/gi, "Hubungan");
@@ -1141,16 +1141,7 @@ function renderPerjanjianKinerja(data) {
     </div>
   `;
 
-  dokumenPK.innerHTML = `
-    <div id="lembaran1" class="lembaran">
-      ${kopHtml}
-
-      <div class="judul-pk">
-        PERNYATAAN PERJANJIAN KINERJA<br />
-        ${judulJabatanP1}<br />
-        TAHUN ${data.tahun}
-    </div>
-const namaKegiatanL3 = data.unitKegiatanLabel || data.bagian || data.eselon2 || data.eselon1 || "-";
+  const namaKegiatanL3 = data.unitKegiatanLabel || data.bagian || data.eselon2 || data.eselon1 || "-";
   const sasaranUtamaL3 = (data.sasaranList || [])
     .map((sObj, i) => `${i + 1}. ${String(sObj.sasaran || "").replace(/^\s*\d+[\.\)]\s*/, "")}`)
     .filter(Boolean)
@@ -1227,6 +1218,15 @@ const namaKegiatanL3 = data.unitKegiatanLabel || data.bagian || data.eselon2 || 
     </div>
   `;
 
+  dokumenPK.innerHTML = `
+    <div id="lembaran1" class="lembaran">
+      ${kopHtml}
+
+      <div class="judul-pk">
+        PERNYATAAN PERJANJIAN KINERJA<br />
+        ${judulJabatanP1}<br />
+        TAHUN ${data.tahun}
+      </div>
 
       <div class="doc-body-block">
         <p class="paragraf">Dalam rangka mewujudkan manajemen pemerintahan yang efektif, transparan dan akuntabel serta berorientasi pada hasil, kami yang bertanda tangan di bawah ini:</p>
@@ -1293,6 +1293,8 @@ const namaKegiatanL3 = data.unitKegiatanLabel || data.bagian || data.eselon2 || 
       ${kegiatanAnggaranHtml}
       ${ttdBlokHtml}
     </div>
+
+    ${lembaran3Html}
   `;
 
   showView("hasil");
