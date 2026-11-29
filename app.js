@@ -204,6 +204,12 @@ function normalizeRoleValue(rawRole) {
   return (val === "admin" || val === "administrator") ? "admin" : "satker";
 }
 
+function isProtectedAdminAccount(targetUser) {
+  const targetUname = String(targetUser?.username || "").trim().toLowerCase();
+  const targetId = String(targetUser?.id || "").trim().toUpperCase();
+  return targetUname === "admin" || targetId === "USR-ADMIN";
+}
+
 function normalizeUsers(rawUsers) {
   const cleanedList = (!Array.isArray(rawUsers) || !rawUsers.length)
     ? structuredClone(DEFAULT_USERS)
@@ -213,7 +219,7 @@ function normalizeUsers(rawUsers) {
         password: String(u?.password || ""),
         namaTampilan: String(u?.namaTampilan || "").trim(),
         email: String(u?.email || "").trim(),
-        role: normalizeRoleValue(u?.role),
+        role: isProtectedAdminAccount(u) ? "admin" : normalizeRoleValue(u?.role),
         eselon2Id: String(u?.eselon2Id || "").trim()
       }));
 
@@ -221,14 +227,8 @@ function normalizeUsers(rawUsers) {
   return hasAdmin ? cleanedList : [structuredClone(DEFAULT_USERS[0]), ...cleanedList];
 }
 
-function isProtectedAdminAccount(targetUser) {
-  const targetUname = String(targetUser?.username || "").trim().toLowerCase();
-  const targetId = String(targetUser?.id || "").trim().toUpperCase();
-  return targetUname === "admin" || targetId === "USR-ADMIN";
-}
-
 function canViewPasswordForRow(targetUser) {
-  if (currentUser?.role !== "admin") {
+  if (normalizeRoleValue(currentUser?.role) !== "admin") {
     return false;
   }
 
@@ -237,7 +237,7 @@ function canViewPasswordForRow(targetUser) {
     return true;
   }
 
-  // Administrator selain "admin" (termasuk roinfohan dan admin baru) tidak bisa melihat password Super Admin
+  // Semua administrator selain Super Admin ("admin") dapat melihat password akun lain KECUALI password Super Admin
   return !isProtectedAdminAccount(targetUser);
 }
 
@@ -456,10 +456,8 @@ document.getElementById("btnLogout").addEventListener("click", () => {
 });
 
 function initAppAfterLogin() {
- function initAppAfterLogin() {
   if (!currentUser) return;
 
-  // Segarkan data currentUser dari usersList terbaru agar perubahan role langsung terbaca
   const latestUser = usersList.find(
     u => String(u.username || "").trim().toLowerCase() === String(currentUser.username || "").trim().toLowerCase()
   );
@@ -472,6 +470,8 @@ function initAppAfterLogin() {
   appShell.classList.remove("hidden");
 
   const isAdmin = normalizeRoleValue(currentUser.role) === "admin";
+  const loc = !isAdmin ? findEselon2Location(currentUser.eselon2Id) : null;
+  const unitLabel = isAdmin ? "Semua Unit Kerja Kemhan" : (loc?.e2?.namaUnit || "Unit Kerja Terdaftar");
 
   document.getElementById("userBadgeInfo").textContent =
     `${currentUser.namaTampilan} (${isAdmin ? "Administrator" : "Admin Satker"}) • ${unitLabel}`;
@@ -519,7 +519,7 @@ function showView(view) {
     renderArsipTable();
     arsipSection.classList.remove("hidden");
   }
-  if (view === "users" && currentUser?.role === "admin") {
+  if (view === "users" && normalizeRoleValue(currentUser?.role) === "admin") {
     renderUsersTable();
     usersSection.classList.remove("hidden");
   }
@@ -527,7 +527,7 @@ function showView(view) {
 
 function getVisibleArsip() {
   if (!currentUser) return [];
-  if (currentUser.role === "admin") return arsipList;
+  if (normalizeRoleValue(currentUser.role) === "admin") return arsipList;
   return arsipList.filter(doc => doc.eselon2Id === currentUser.eselon2Id);
 }
 
@@ -589,7 +589,7 @@ const wrapSelectBagian = document.getElementById("wrapSelectBagian");
 const wrapSelectSubbag = document.getElementById("wrapSelectSubbag");
 
 function refreshUnitDropdowns() {
-  const isAdmin = currentUser?.role === "admin";
+  const isAdmin = normalizeRoleValue(currentUser?.role) === "admin";
   const level = selectLevel.value;
 
   wrapSelectEselon2.classList.toggle("hidden", level === "eselon1");
@@ -613,7 +613,7 @@ function refreshUnitDropdowns() {
 }
 
 function refreshEselon2Dropdown() {
-  const isAdmin = currentUser?.role === "admin";
+  const isAdmin = normalizeRoleValue(currentUser?.role) === "admin";
   const e1 = (dbPejabat.eselon1List || []).find(x => x.id === selectEselon1.value) || (dbPejabat.eselon1List || [])[0];
   let e2Options = e1?.eselon2List || [];
 
@@ -1147,7 +1147,7 @@ function parsePangkatDanNipNrp(rawStr) {
 }
 
 function collectJabatanExportRows() {
-  const isAdmin = currentUser?.role === "admin";
+  const isAdmin = normalizeRoleValue(currentUser?.role) === "admin";
   const rows = [];
 
   (dbPejabat.eselon1List || []).forEach(e1 => {
@@ -1209,7 +1209,7 @@ function collectJabatanExportRows() {
 }
 
 function collectNominatifRows() {
-  const isAdmin = currentUser?.role === "admin";
+  const isAdmin = normalizeRoleValue(currentUser?.role) === "admin";
   const rows = [];
 
   (dbPejabat.eselon1List || []).forEach(e1 => {
@@ -1470,7 +1470,7 @@ function readDirectStafRows(containerEl) {
 
 function renderMasterTree() {
   const container = document.getElementById("masterTreeContainer");
-  const isAdmin = currentUser?.role === "admin";
+  const isAdmin = normalizeRoleValue(currentUser?.role) === "admin";
   let html = "";
 
   (dbPejabat.eselon1List || []).forEach((e1, e1Idx) => {
@@ -1619,7 +1619,7 @@ function renderMasterTree() {
 }
 
 function syncDomToDbPejabat() {
-  const isAdmin = currentUser?.role === "admin";
+  const isAdmin = normalizeRoleValue(currentUser?.role) === "admin";
   const e1Cards = [...document.querySelectorAll(".tree-eselon1")];
 
   e1Cards.forEach(e1Card => {
@@ -1676,7 +1676,7 @@ function syncDomToDbPejabat() {
 }
 
 document.getElementById("btnTambahEselon1").addEventListener("click", () => {
-  if (currentUser?.role !== "admin") return;
+  if (normalizeRoleValue(currentUser?.role) !== "admin") return;
   syncDomToDbPejabat();
   dbPejabat.eselon1List.push({
     id: "E1-" + Date.now(),
@@ -1865,7 +1865,7 @@ document.getElementById("btnSimpanMaster").addEventListener("click", handleSimpa
 document.getElementById("btnSimpanMasterBottom").addEventListener("click", handleSimpanMaster);
 
 document.getElementById("btnResetMaster").addEventListener("click", () => {
-  if (currentUser?.role !== "admin") return;
+  if (normalizeRoleValue(currentUser?.role) !== "admin") return;
   if (!confirm("Kembalikan struktur Eselon I, II, III, dan IV ke bawaan awal?")) return;
   dbPejabat = normalizePejabatDb(structuredClone(DEFAULT_DB_PEJABAT));
   localStorage.setItem(DB_PEJABAT_STORAGE_KEY, JSON.stringify(dbPejabat));
@@ -1886,29 +1886,6 @@ function getAllEselon2Options() {
     });
   });
   return opts;
-}
-
-function isProtectedAdminAccount(targetUser) {
-  const targetUname = String(targetUser?.username || "").trim().toLowerCase();
-  const targetId = String(targetUser?.id || "").trim().toUpperCase();
-  return targetUname === "admin" || targetId === "USR-ADMIN";
-}
-
-function canViewPasswordForRow(targetUser) {
-  if (currentUser?.role !== "admin") {
-    return false;
-  }
-
-  const viewerUname = String(currentUser?.username || "").trim().toLowerCase();
-  if (viewerUname === "admin") {
-    return true;
-  }
-
-  if (viewerUname === "roinfohan") {
-    return !isProtectedAdminAccount(targetUser);
-  }
-
-  return false;
 }
 
 window.toggleLihatPasswordAkun = idx => {
@@ -1947,8 +1924,8 @@ function renderUsersTable() {
         <td><input type="email" class="u-email" placeholder="nama@kemhan.go.id" value="${escAttr(u.email || "")}" ${isAdminRow && !canSeeThisPass ? "readonly" : ""} /></td>
         <td>
           <select class="u-role" ${isAdminRow ? "disabled" : ""}>
-            <option value="admin" ${u.role === "admin" ? "selected" : ""}>Administrator (Semua)</option>
-            <option value="satker" ${u.role === "satker" ? "selected" : ""}>Admin Satker (Per Unit)</option>
+            <option value="admin" ${normalizeRoleValue(u.role) === "admin" ? "selected" : ""}>Administrator (Semua)</option>
+            <option value="satker" ${normalizeRoleValue(u.role) !== "admin" ? "selected" : ""}>Admin Satker (Per Unit)</option>
           </select>
         </td>
         <td>
@@ -1991,11 +1968,17 @@ document.getElementById("btnSimpanUsers").addEventListener("click", async () => 
   const rows = [...document.querySelectorAll("#usersTableBody tr")];
   usersList = normalizeUsers(rows.map((tr, i) => {
     const existingUser = usersList[i] || {};
+    const isAdminRow = isProtectedAdminAccount(existingUser);
     const canEditThisPass = canViewPasswordForRow(existingUser);
     const rawInputPass = tr.querySelector(".u-password").value.trim();
     const finalPass = (!canEditThisPass || rawInputPass === MASKED_PASS_PLACEHOLDER)
       ? (existingUser.password || "")
       : rawInputPass;
+
+    const roleSelectEl = tr.querySelector(".u-role");
+    const selectedRole = isAdminRow
+      ? "admin"
+      : normalizeRoleValue(roleSelectEl ? roleSelectEl.value : existingUser.role);
 
     return {
       id: existingUser.id || ("USR-" + Date.now() + "-" + i),
@@ -2003,12 +1986,19 @@ document.getElementById("btnSimpanUsers").addEventListener("click", async () => 
       password: finalPass,
       namaTampilan: tr.querySelector(".u-nama").value.trim(),
       email: tr.querySelector(".u-email").value.trim(),
-      role: tr.querySelector(".u-role").value,
+      role: selectedRole,
       eselon2Id: tr.querySelector(".u-e2").value
     };
   }).filter(u => u.username && u.password));
 
   localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersList));
+
+  if (currentUser) {
+    initAppAfterLogin();
+    if (normalizeRoleValue(currentUser.role) === "admin") {
+      renderUsersTable();
+    }
+  }
 
   const gasUrl = getGasUrl();
   if (gasUrl) {
@@ -2179,6 +2169,9 @@ document.getElementById("btnTarikArsipGas").addEventListener("click", async () =
         usersList = normalizeUsers(json.users);
         localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersList));
       }
+      if (currentUser) {
+        initAppAfterLogin();
+      }
       refreshUnitDropdowns();
       updateArsipCounter();
       renderArsipTable();
@@ -2217,6 +2210,7 @@ async function syncFromCloudOnLoad() {
         localStorage.setItem(ARSIP_STORAGE_KEY, JSON.stringify(arsipList));
       }
       if (currentUser) {
+        initAppAfterLogin();
         refreshUnitDropdowns();
         updateArsipCounter();
       }
