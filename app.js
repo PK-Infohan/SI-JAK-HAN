@@ -299,13 +299,6 @@ function formatPersenTeks(val) {
   return txt.endsWith("%") ? txt : `${txt}%`;
 }
 
-function formatTargetIndikatorGabung(ind) {
-  const jml = String(ind?.targetJumlah ?? ind?.target ?? "").trim();
-  const pct = formatPersenTeks(ind?.targetPersen);
-  if (jml && pct) return `${jml} (${pct})`;
-  return jml || pct || "";
-}
-
 function findEselon2Location(e2Id) {
   for (const e1 of dbPejabat.eselon1List || []) {
     const e2 = (e1.eselon2List || []).find(x => x.id === e2Id);
@@ -815,60 +808,140 @@ selectBagian.addEventListener("change", refreshSubbagDropdown);
 selectSubbag.addEventListener("change", applyHierarchyToPejabatFields);
 
 // ==========================================
-// SASARAN KEGIATAN & INDIKATOR (DENGAN TARGET JUMLAH & %)
+// HIRARKI PENGINPUTAN: SASARAN > KEGIATAN > INDIKATOR KINERJA
 // ==========================================
-function createIndicatorRow(ind = { indikator: "", targetJumlah: "", targetPersen: "", target: "" }) {
-  const jmlVal = ind.targetJumlah !== undefined ? ind.targetJumlah : (ind.target || "");
-  const pctVal = ind.targetPersen !== undefined ? ind.targetPersen : "";
-
-  const tr = document.createElement("tr");
-  tr.innerHTML = `
-    <td><textarea class="f-indikator" placeholder="Ketik indikator kinerja...">${ind.indikator || ""}</textarea></td>
-    <td><input type="text" class="f-target-jumlah" placeholder="Contoh: 12" value="${escAttr(jmlVal)}" /></td>
-    <td><input type="text" class="f-target-persen" placeholder="Contoh: 100%" value="${escAttr(pctVal)}" /></td>
-    <td style="text-align:center;"><button type="button" class="btn btn-outline btn-sm btn-del-ind">×</button></td>
+function createIndikatorItemRow(indObj = { indikator: "" }) {
+  const row = document.createElement("div");
+  row.className = "indikator-item-row";
+  row.style.cssText = "display:flex;gap:8px;align-items:flex-start;margin-top:6px;";
+  row.innerHTML = `
+    <input type="text" class="f-ind-item" placeholder="Indikator Kinerja (level di bawah Kegiatan)..." value="${escAttr(indObj.indikator || "")}" style="flex:1;" />
+    <button type="button" class="btn btn-outline btn-sm btn-del-ind-item" title="Hapus Indikator">×</button>
   `;
-  tr.querySelector(".btn-del-ind").addEventListener("click", () => {
-    const tbody = tr.parentElement;
-    if (tbody.children.length > 1) tr.remove();
-    else tr.querySelectorAll("textarea, input").forEach(el => (el.value = ""));
+  row.querySelector(".btn-del-ind-item").addEventListener("click", () => {
+    const listWrap = row.parentElement;
+    if (listWrap.children.length > 1) row.remove();
+    else row.querySelector(".f-ind-item").value = "";
   });
-  return tr;
+  return row;
 }
 
-function addSasaranBlock(sasaranObj = { sasaran: "", indikatorList: [{}] }) {
+function createKegiatanSubCard(kegObj = {
+  uraian: "",
+  targetJumlah: "",
+  targetPersen: "100%",
+  satuanVolume: "Laporan",
+  anggaran: "",
+  indikatorList: [{}]
+}) {
+  const card = document.createElement("div");
+  card.className = "kegiatan-sub-card";
+  card.style.cssText = "margin-top:10px;padding:12px;border-left:3px solid #6b1515;border:1px solid #cbd5e1;border-radius:8px;background:#ffffff;";
+
+  card.innerHTML = `
+    <div class="section-head" style="margin-bottom:8px;">
+      <strong style="font-size:12px;color:#1e293b;">Kegiatan <span class="keg-num"></span> (di bawah Sasaran • menjadi Output di Lampiran II)</strong>
+      <div class="toolbar-right">
+        <button type="button" class="btn btn-outline btn-sm btn-add-ind-item">+ Indikator Kinerja</button>
+        <button type="button" class="btn btn-danger btn-sm btn-del-keg-card">Hapus Kegiatan</button>
+      </div>
+    </div>
+    <div class="grid-4" style="margin-bottom:8px;">
+      <div style="grid-column: span 2;">
+        <label style="margin-top:0;">Nama Kegiatan / Output Indikator Kinerja</label>
+        <input type="text" class="k-uraian" placeholder="Ketik kegiatan..." value="${escAttr(kegObj.uraian || "")}" />
+      </div>
+      <div>
+        <label style="margin-top:0;">Target Jumlah</label>
+        <input type="text" class="k-jumlah" placeholder="Contoh: 12" value="${escAttr(kegObj.targetJumlah || "")}" />
+      </div>
+      <div>
+        <label style="margin-top:0;">Target (%)</label>
+        <input type="text" class="k-persen" placeholder="100%" value="${escAttr(kegObj.targetPersen !== undefined ? kegObj.targetPersen : "100%")}" />
+      </div>
+    </div>
+    <div class="grid-2" style="margin-bottom:8px;">
+      <div>
+        <label style="margin-top:0;">Satuan Volume</label>
+        <input type="text" class="k-satuan" placeholder="Laporan" value="${escAttr(kegObj.satuanVolume || "Laporan")}" />
+      </div>
+      <div>
+        <label style="margin-top:0;">Jumlah Anggaran (Rp)</label>
+        <input type="number" class="k-anggaran" min="0" placeholder="0" value="${kegObj.anggaran || ""}" />
+      </div>
+    </div>
+    <div class="ind-sub-wrap" style="margin-top:8px;padding-top:8px;border-top:1px dashed #cbd5e1;">
+      <label style="margin-top:0;color:#6b1515;">Indikator Kinerja (di bawah Kegiatan)</label>
+      <div class="ind-items-list"></div>
+    </div>
+  `;
+
+  const itemsListEl = card.querySelector(".ind-items-list");
+  const inds = kegObj.indikatorList && kegObj.indikatorList.length ? kegObj.indikatorList : [{}];
+  inds.forEach(ind => itemsListEl.appendChild(createIndikatorItemRow(ind)));
+
+  card.querySelector(".btn-add-ind-item").addEventListener("click", () => {
+    itemsListEl.appendChild(createIndikatorItemRow());
+  });
+
+  card.querySelector(".btn-del-keg-card").addEventListener("click", () => {
+    const parentList = card.parentElement;
+    if (parentList.children.length > 1) {
+      card.remove();
+      refreshKegiatanNumbersInSasaran(parentList);
+    } else {
+      alert("Minimal harus ada 1 Kegiatan pada setiap Sasaran.");
+    }
+  });
+
+  return card;
+}
+
+function refreshKegiatanNumbersInSasaran(kegListEl) {
+  [...kegListEl.querySelectorAll(".kegiatan-sub-card")].forEach((kCard, idx) => {
+    const numEl = kCard.querySelector(".keg-num");
+    if (numEl) numEl.textContent = "#" + (idx + 1);
+  });
+}
+
+function addSasaranBlock(sasaranObj = { sasaran: "", kegiatanList: [{}], indikatorList: [] }) {
   const block = document.createElement("div");
   block.className = "sasaran-card";
   block.innerHTML = `
     <div class="sasaran-top">
-      <span class="sasaran-title">Sasaran Kegiatan <span class="sasaran-num"></span></span>
+      <span class="sasaran-title">Sasaran <span class="sasaran-num"></span></span>
       <div class="toolbar-right">
-        <button type="button" class="btn btn-secondary btn-sm btn-add-ind">+ Tambah Indikator</button>
+        <button type="button" class="btn btn-secondary btn-sm btn-add-keg">+ Tambah Kegiatan</button>
         <button type="button" class="btn btn-danger btn-sm btn-del-sasaran">Hapus Sasaran</button>
       </div>
     </div>
     <textarea class="f-sasaran" placeholder="Ketik sasaran kegiatan...">${sasaranObj.sasaran || ""}</textarea>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th style="width:56%;">Indikator Kinerja</th>
-            <th style="width:17%;">Target (Jumlah)</th>
-            <th style="width:17%;">Target (%)</th>
-            <th style="width:10%;text-align:center;">Aksi</th>
-          </tr>
-        </thead>
-        <tbody class="ind-tbody"></tbody>
-      </table>
-    </div>
+    <div class="keg-items-list"></div>
   `;
 
-  const tbody = block.querySelector(".ind-tbody");
-  const list = sasaranObj.indikatorList && sasaranObj.indikatorList.length ? sasaranObj.indikatorList : [{}];
-  list.forEach(item => tbody.appendChild(createIndicatorRow(item)));
+  const kegListEl = block.querySelector(".keg-items-list");
+  let initialKegList = [];
+  if (Array.isArray(sasaranObj.kegiatanList) && sasaranObj.kegiatanList.length) {
+    initialKegList = sasaranObj.kegiatanList;
+  } else if (Array.isArray(sasaranObj.indikatorList) && sasaranObj.indikatorList.length) {
+    initialKegList = [{
+      uraian: "",
+      targetJumlah: "",
+      targetPersen: "100%",
+      satuanVolume: "Laporan",
+      anggaran: "",
+      indikatorList: sasaranObj.indikatorList
+    }];
+  } else {
+    initialKegList = [{}];
+  }
 
-  block.querySelector(".btn-add-ind").addEventListener("click", () => {
-    tbody.appendChild(createIndicatorRow());
+  initialKegList.forEach(kItem => kegListEl.appendChild(createKegiatanSubCard(kItem)));
+  refreshKegiatanNumbersInSasaran(kegListEl);
+
+  block.querySelector(".btn-add-keg").addEventListener("click", () => {
+    kegListEl.appendChild(createKegiatanSubCard());
+    refreshKegiatanNumbersInSasaran(kegListEl);
   });
 
   block.querySelector(".btn-del-sasaran").addEventListener("click", () => {
@@ -876,7 +949,7 @@ function addSasaranBlock(sasaranObj = { sasaran: "", indikatorList: [{}] }) {
       block.remove();
       refreshSasaranNumbers();
     } else {
-      alert("Minimal harus ada 1 Sasaran Kegiatan.");
+      alert("Minimal harus ada 1 Sasaran.");
     }
   });
 
@@ -890,86 +963,101 @@ function refreshSasaranNumbers() {
   });
 }
 
-// ==========================================
-// KEGIATAN (LAMPIRAN I) -> OUTPUT INDIKATOR KINERJA (LAMPIRAN II)
-// TARGET KINERJA (JUMLAH & %), SATUAN VOLUME & JUMLAH ANGGARAN
-// ==========================================
-function ensureKegiatanAnggaranTableHeader() {
-  const tableEl = kegiatanAnggaranBody?.closest("table");
-  const thead = tableEl?.querySelector("thead");
-  if (!thead) return;
-  thead.innerHTML = `
-    <tr>
-      <th style="width:42%;">Kegiatan (Lampiran I) / Output Indikator Kinerja (Lampiran II)</th>
-      <th style="width:13%;">Target (Jumlah)</th>
-      <th style="width:12%;">Target (%)</th>
-      <th style="width:14%;">Satuan Volume</th>
-      <th style="width:13%;">Jumlah Anggaran (Rp)</th>
-      <th style="width:6%;text-align:center;">Aksi</th>
-    </tr>
-  `;
-}
-
-function addKegiatanAnggaranRow(item = {
-  uraian: "",
-  targetJumlah: "",
-  targetPersen: "100%",
-  satuanVolume: "Laporan",
-  anggaran: ""
-}) {
-  ensureKegiatanAnggaranTableHeader();
-  const tr = document.createElement("tr");
-  tr.innerHTML = `
-    <td><input type="text" class="k-uraian" placeholder="Contoh: Kolaborasi dan Kemitraan Kementerian Lembaga..." value="${escAttr(item.uraian || "")}" /></td>
-    <td><input type="text" class="k-jumlah" placeholder="Contoh: 12" value="${escAttr(item.targetJumlah || "")}" /></td>
-    <td><input type="text" class="k-persen" placeholder="100%" value="${escAttr(item.targetPersen !== undefined ? item.targetPersen : "100%")}" /></td>
-    <td><input type="text" class="k-satuan" placeholder="Laporan" value="${escAttr(item.satuanVolume || "Laporan")}" /></td>
-    <td><input type="number" class="k-anggaran" min="0" placeholder="0" value="${item.anggaran || ""}" /></td>
-    <td style="text-align:center;"><button type="button" class="btn btn-outline btn-sm btn-del-keg">×</button></td>
-  `;
-  tr.querySelector(".btn-del-keg").addEventListener("click", () => {
-    if (kegiatanAnggaranBody.children.length > 1) tr.remove();
-    else {
-      tr.querySelector(".k-uraian").value = "";
-      tr.querySelector(".k-jumlah").value = "";
-      tr.querySelector(".k-persen").value = "100%";
-      tr.querySelector(".k-satuan").value = "Laporan";
-      tr.querySelector(".k-anggaran").value = "";
-    }
+// Sinkronisasi tabel Kegiatan & Anggaran bagian bawah dari struktur berjenjang Sasaran > Kegiatan > Indikator
+function syncRingkasanKegiatanTableFromSasaran() {
+  if (!kegiatanAnggaranBody) return;
+  const rows = [];
+  [...sasaranContainer.querySelectorAll(".sasaran-card")].forEach(sCard => {
+    [...sCard.querySelectorAll(".kegiatan-sub-card")].forEach(kCard => {
+      rows.push({
+        uraian: kCard.querySelector(".k-uraian")?.value.trim() || "",
+        targetJumlah: kCard.querySelector(".k-jumlah")?.value.trim() || "-",
+        targetPersen: kCard.querySelector(".k-persen")?.value.trim() || "100%",
+        satuanVolume: kCard.querySelector(".k-satuan")?.value.trim() || "Laporan",
+        anggaran: Number(kCard.querySelector(".k-anggaran")?.value || 0)
+      });
+    });
   });
-  kegiatanAnggaranBody.appendChild(tr);
+
+  const thead = kegiatanAnggaranBody.closest("table")?.querySelector("thead");
+  if (thead) {
+    thead.innerHTML = `
+      <tr>
+        <th style="width:44%;">Kegiatan (dari Sasaran &gt; Kegiatan)</th>
+        <th style="width:13%;">Target Jml</th>
+        <th style="width:11%;">Target %</th>
+        <th style="width:14%;">Satuan Volume</th>
+        <th style="width:18%;">Anggaran (Rp)</th>
+      </tr>
+    `;
+  }
+
+  if (!rows.length) {
+    kegiatanAnggaranBody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#64748b;">Belum ada kegiatan.</td></tr>`;
+    return;
+  }
+
+  kegiatanAnggaranBody.innerHTML = rows.map(r => `
+    <tr>
+      <td>${r.uraian || "-"}</td>
+      <td style="text-align:center;">${r.targetJumlah || "-"}</td>
+      <td style="text-align:center;">${formatPersenTeks(r.targetPersen) || "100%"}</td>
+      <td style="text-align:center;">${r.satuanVolume || "Laporan"}</td>
+      <td>${formatRpDash(r.anggaran)}</td>
+    </tr>
+  `).join("");
 }
 
-document.getElementById("btnTambahKegiatanAnggaran").addEventListener("click", () => addKegiatanAnggaranRow());
+document.getElementById("btnTambahKegiatanAnggaran")?.addEventListener("click", () => {
+  const firstSasaranKegList = sasaranContainer.querySelector(".sasaran-card .keg-items-list");
+  if (firstSasaranKegList) {
+    firstSasaranKegList.appendChild(createKegiatanSubCard());
+    refreshKegiatanNumbersInSasaran(firstSasaranKegList);
+    syncRingkasanKegiatanTableFromSasaran();
+  }
+});
+
+sasaranContainer?.addEventListener("input", syncRingkasanKegiatanTableFromSasaran);
 
 function collectFormData() {
   const sasaranList = [];
+  let totalAnggaran = 0;
+  const kegiatanAnggaranList = [];
 
   [...sasaranContainer.querySelectorAll(".sasaran-card")].forEach(card => {
-    const sasaranText = card.querySelector(".f-sasaran").value.trim();
-    const indikatorList = [...card.querySelectorAll(".ind-tbody tr")].map(tr => {
-      const indikator = tr.querySelector(".f-indikator").value.trim();
-      const targetJumlah = tr.querySelector(".f-target-jumlah")?.value.trim() || "";
-      const targetPersen = tr.querySelector(".f-target-persen")?.value.trim() || "";
-      const target = formatTargetIndikatorGabung({ targetJumlah, targetPersen });
-      return { indikator, targetJumlah, targetPersen, target };
-    }).filter(x => x.indikator || x.targetJumlah || x.targetPersen);
+    const sasaranText = card.querySelector(".f-sasaran")?.value.trim() || "";
+    const kegiatanList = [];
+    const flatIndikatorList = [];
 
-    if (sasaranText || indikatorList.length > 0) {
-      sasaranList.push({ sasaran: sasaranText, indikatorList });
+    [...card.querySelectorAll(".kegiatan-sub-card")].forEach(kCard => {
+      const uraian = kCard.querySelector(".k-uraian")?.value.trim() || "";
+      const targetJumlah = kCard.querySelector(".k-jumlah")?.value.trim() || "-";
+      const targetPersen = kCard.querySelector(".k-persen")?.value.trim() || "100%";
+      const satuanVolume = kCard.querySelector(".k-satuan")?.value.trim() || "Laporan";
+      const anggaran = Number(kCard.querySelector(".k-anggaran")?.value || 0);
+
+      const indItems = [...kCard.querySelectorAll(".f-ind-item")]
+        .map(inp => ({ indikator: inp.value.trim(), target: "" }))
+        .filter(x => x.indikator);
+
+      indItems.forEach(it => flatIndikatorList.push(it));
+
+      if (uraian || anggaran > 0 || indItems.length > 0) {
+        totalAnggaran += anggaran;
+        const kegEntry = { uraian, targetJumlah, targetPersen, satuanVolume, anggaran, indikatorList: indItems };
+        kegiatanList.push(kegEntry);
+        kegiatanAnggaranList.push({ uraian, targetJumlah, targetPersen, satuanVolume, anggaran });
+      }
+    });
+
+    if (sasaranText || kegiatanList.length > 0 || flatIndikatorList.length > 0) {
+      sasaranList.push({
+        sasaran: sasaranText,
+        kegiatanList,
+        indikatorList: flatIndikatorList.length ? flatIndikatorList : [{}]
+      });
     }
   });
-
-  let totalAnggaran = 0;
-  const kegiatanAnggaranList = [...kegiatanAnggaranBody.querySelectorAll("tr")].map(tr => {
-    const uraian = tr.querySelector(".k-uraian")?.value.trim() || "";
-    const targetJumlah = tr.querySelector(".k-jumlah")?.value.trim() || "-";
-    const targetPersen = tr.querySelector(".k-persen")?.value.trim() || "100%";
-    const satuanVolume = tr.querySelector(".k-satuan")?.value.trim() || "Laporan";
-    const anggaran = Number(tr.querySelector(".k-anggaran")?.value || 0);
-    totalAnggaran += anggaran;
-    return { uraian, targetJumlah, targetPersen, satuanVolume, anggaran };
-  }).filter(k => k.uraian || k.anggaran > 0);
 
   const level = selectLevel.value;
   const eselon1Id = selectEselon1.value;
@@ -1038,17 +1126,26 @@ function populateFormFromData(data) {
   document.getElementById("p2Pangkat").value = data.pihakKedua?.pangkat || "";
 
   sasaranContainer.innerHTML = "";
-  (data.sasaranList && data.sasaranList.length ? data.sasaranList : [{}]).forEach(addSasaranBlock);
-
-  kegiatanAnggaranBody.innerHTML = "";
-  (data.kegiatanAnggaranList && data.kegiatanAnggaranList.length ? data.kegiatanAnggaranList : [{}]).forEach(addKegiatanAnggaranRow);
+  const sList = (data.sasaranList && data.sasaranList.length) ? structuredClone(data.sasaranList) : [{}];
+  if (Array.isArray(data.kegiatanAnggaranList) && data.kegiatanAnggaranList.length && sList[0] && !sList[0].kegiatanList?.length) {
+    sList[0].kegiatanList = data.kegiatanAnggaranList.map((k, idx) => ({
+      uraian: k.uraian || "",
+      targetJumlah: k.targetJumlah || "-",
+      targetPersen: k.targetPersen || "100%",
+      satuanVolume: k.satuanVolume || "Laporan",
+      anggaran: k.anggaran || "",
+      indikatorList: idx === 0 ? (sList[0].indikatorList || [{}]) : [{}]
+    }));
+  }
+  sList.forEach(addSasaranBlock);
+  syncRingkasanKegiatanTableFromSasaran();
 }
 
 // ==========================================
 // RENDER DOKUMEN PK 3 LEMBARAN:
 // - LEMBAR 1: PERNYATAAN PK (PORTRAIT)
-// - LEMBAR 2: LAMPIRAN I PK (PORTRAIT)
-// - LEMBAR 3: LAMPIRAN II PK (LANDSCAPE)
+// - LEMBAR 2: LAMPIRAN I PK (PORTRAIT, TANPA TARGET TERTULIS)
+// - LEMBAR 3: LAMPIRAN II PK (LANDSCAPE, 9 KOLOM)
 // ==========================================
 function formatJudulJabatanPk(jabatanStr) {
   const raw = String(jabatanStr || "").trim().replace(/\bhubungan\b/gi, "Hubungan");
@@ -1089,8 +1186,8 @@ function renderPerjanjianKinerja(data) {
       const rowClasses = [];
       if (idx > 0) rowClasses.push("ind-sub-row");
       if (idx < inds.length - 1) rowClasses.push("ind-has-next");
-      const targetDisplay = formatTargetIndikatorGabung(ind);
 
+      // Lampiran I (lembaran kedua): target tidak perlu ditulis
       lampiranRowsHtml += `
         <tr class="${rowClasses.join(" ")}">
           ${idx === 0 ? `<td rowspan="${inds.length}" style="text-align:center;">${sasaranNo}.</td>` : ""}
@@ -1101,7 +1198,7 @@ function renderPerjanjianKinerja(data) {
               <span class="ind-inline-text">${cleanIndikator}</span>
             </div>
           </td>
-          <td class="col-tgt" style="text-align:center;">${targetDisplay}</td>
+          <td class="col-tgt" style="text-align:center;"></td>
         </tr>
       `;
     });
@@ -1127,7 +1224,7 @@ function renderPerjanjianKinerja(data) {
   const tahunLampiran = data.lampiranTahun || data.tahun;
   const satkerLampiran = data.eselon2 || data.eselon1 || "Biro Infohan Setjen Kemhan";
 
-  // Header kanan atas Lembar Kedua: Lampiran I
+  // Header kanan atas Lembar Kedua: Lampiran I (Justify & menyesuaikan unit Eselon II)
   const lampiran1KananHtml = `
     <div class="lampiran-kanan-wrap">
       <div class="lampiran-kanan-atas">
@@ -1137,7 +1234,7 @@ function renderPerjanjianKinerja(data) {
     </div>
   `;
 
-  // Header kanan atas Lembar Ketiga: Lampiran II
+  // Header kanan atas Lembar Ketiga: Lampiran II (Justify & menyesuaikan unit Eselon II)
   const lampiran2KananHtml = `
     <div class="lampiran-kanan-wrap">
       <div class="lampiran-kanan-atas">
@@ -1149,24 +1246,17 @@ function renderPerjanjianKinerja(data) {
 
   const kegList = data.kegiatanAnggaranList || [];
   const rincianRowsHtml = kegList.length
-    ? kegList.map((k, idx) => {
-        const targetKegTxt = [k.targetJumlah, formatPersenTeks(k.targetPersen), k.satuanVolume]
-          .filter(x => x && x !== "-")
-          .join(" ");
-        return `
-          <tr>
-            <td style="width:28px;">${idx + 1}.</td>
-            <td class="col-keg">${k.uraian || "-"}</td>
-            <td style="width:145px;white-space:nowrap;text-align:center;">${targetKegTxt || "-"}</td>
-            <td class="col-rp">${formatRpDash(k.anggaran)}</td>
-          </tr>
-        `;
-      }).join("")
+    ? kegList.map((k, idx) => `
+        <tr>
+          <td style="width:28px;">${idx + 1}.</td>
+          <td class="col-keg">${k.uraian || "-"}</td>
+          <td class="col-rp">${formatRpDash(k.anggaran)}</td>
+        </tr>
+      `).join("")
     : `
         <tr>
           <td style="width:28px;">-</td>
           <td class="col-keg">Belum ada rincian kegiatan</td>
-          <td style="width:145px;text-align:center;">-</td>
           <td class="col-rp">${formatRpDash(0)}</td>
         </tr>
       `;
@@ -1182,7 +1272,6 @@ function renderPerjanjianKinerja(data) {
         <thead>
           <tr>
             <th colspan="2">Kegiatan :</th>
-            <th style="width:145px;text-align:center;">Target / Volume :</th>
             <th class="col-rp">Anggaran :</th>
           </tr>
         </thead>
@@ -1220,7 +1309,8 @@ function renderPerjanjianKinerja(data) {
     </div>
   `;
 
-  // Lembar Ketiga (Lampiran II - Landscape)
+  // Lembar Ketiga (Lampiran II - Landscape):
+  // Nama Kegiatan, Sasaran Kegiatan, Indikator Kinerja, Output Indikator Kinerja Kegiatan (= Kegiatan Lampiran I)
   const namaKegiatanL3 = data.unitKegiatanLabel || data.subbag || data.bagian || data.eselon2 || data.eselon1 || "-";
   const sasaranUtamaL3 = (data.sasaranList || [])
     .map((sObj, i) => `${i + 1}. ${String(sObj.sasaran || "").replace(/^\s*\d+[\.\)]\s*/, "")}`)
@@ -1236,13 +1326,9 @@ function renderPerjanjianKinerja(data) {
     ? kegList
     : [{ uraian: "-", targetJumlah: "-", targetPersen: "100%", satuanVolume: "Laporan", anggaran: 0 }];
 
-  const firstIndTargetL3 = (data.sasaranList?.[0]?.indikatorList?.[0]?.targetJumlah)
-    || (data.sasaranList?.[0]?.indikatorList?.[0]?.target)
-    || "-";
-
   const lampiran3RowsHtml = outputRowsL3.map((k, idx) => {
     const cleanOutput = String(k.uraian || "-").replace(/^\s*(?:\d+[\.\)]|-)\s*/, "");
-    const jmlTampil = (k.targetJumlah && k.targetJumlah !== "-") ? k.targetJumlah : (idx === 0 ? firstIndTargetL3 : "-");
+    const jmlTampil = k.targetJumlah || "-";
     const persenTampil = formatPersenTeks(k.targetPersen) || "100%";
     const satuanTampil = k.satuanVolume || "Laporan";
 
@@ -2591,7 +2677,10 @@ document.getElementById("pkForm").addEventListener("submit", async e => {
   renderPerjanjianKinerja(doc);
 });
 
-document.getElementById("btnTambahSasaran").addEventListener("click", () => addSasaranBlock());
+document.getElementById("btnTambahSasaran").addEventListener("click", () => {
+  addSasaranBlock();
+  syncRingkasanKegiatanTableFromSasaran();
+});
 document.getElementById("btnEditKembali").addEventListener("click", () => showView("form"));
 document.getElementById("btnKeForm").addEventListener("click", () => showView("form"));
 document.getElementById("btnKeMaster").addEventListener("click", () => showView("master"));
@@ -2605,8 +2694,7 @@ document.getElementById("btnKeHasil").addEventListener("click", () => {
 document.getElementById("btnKosongkan").addEventListener("click", () => {
   sasaranContainer.innerHTML = "";
   addSasaranBlock();
-  kegiatanAnggaranBody.innerHTML = "";
-  addKegiatanAnggaranRow();
+  syncRingkasanKegiatanTableFromSasaran();
 });
 
 document.getElementById("btnIsiContoh").addEventListener("click", () => {
@@ -2618,54 +2706,40 @@ document.getElementById("btnIsiContoh").addEventListener("click", () => {
   sasaranContainer.innerHTML = "";
   addSasaranBlock({
     sasaran: "Terwujudnya Pembinaan Hubungan Kemitraan Dengan Lembaga Pemerintah Yang Sinergis Untuk Mendukung Program Kemhan",
-    indikatorList: [
+    kegiatanList: [
       {
-        indikator: "Jumlah Kegiatan Kemitraan Dengan Lembaga Pemerintah Yang Terlaksana",
+        uraian: "Kolaborasi dan Kemitraan Kementerian Lembaga",
         targetJumlah: "12",
-        targetPersen: "100%"
+        targetPersen: "100%",
+        satuanVolume: "Laporan",
+        anggaran: 53340000,
+        indikatorList: [
+          { indikator: "Jumlah Kegiatan Kemitraan Dengan Lembaga Pemerintah Yang Terlaksana" }
+        ]
       },
       {
-        indikator: "Jumlah Bahan Amanat/Sambutan Pimpinan Kemhan dan Bahan Masukan Kemhan di Bidang Pertahanan Negara Yang Ditindaklanjuti",
-        targetJumlah: "52",
-        targetPersen: "100%"
+        uraian: "Anugerah Media Humas",
+        targetJumlah: "1",
+        targetPersen: "100%",
+        satuanVolume: "Laporan",
+        anggaran: 85000000,
+        indikatorList: [
+          { indikator: "Jumlah Bahan Amanat/Sambutan Pimpinan Kemhan dan Bahan Masukan Kemhan di Bidang Pertahanan Negara Yang Ditindaklanjuti" }
+        ]
       },
       {
-        indikator: "Jumlah Bahan Pelaksanaan Kegiatan Forum Komunikasi Kehumasan Oleh Biro Infohan Yang Ditindaklanjuti",
-        targetJumlah: "2",
-        targetPersen: "100%"
+        uraian: "Forum Tematik Bakohumas",
+        targetJumlah: "1",
+        targetPersen: "100%",
+        satuanVolume: "Laporan",
+        anggaran: 202150000,
+        indikatorList: [
+          { indikator: "Jumlah Bahan Pelaksanaan Kegiatan Forum Komunikasi Kehumasan Oleh Biro Infohan Yang Ditindaklanjuti" }
+        ]
       }
     ]
   });
-
-  kegiatanAnggaranBody.innerHTML = "";
-  addKegiatanAnggaranRow({
-    uraian: "Kolaborasi dan Kemitraan Kementerian Lembaga",
-    targetJumlah: "12",
-    targetPersen: "100%",
-    satuanVolume: "Laporan",
-    anggaran: 53340000
-  });
-  addKegiatanAnggaranRow({
-    uraian: "Anugerah Media Humas",
-    targetJumlah: "1",
-    targetPersen: "100%",
-    satuanVolume: "Laporan",
-    anggaran: 85000000
-  });
-  addKegiatanAnggaranRow({
-    uraian: "Naskah Pimpinan Lembaga Pemerintah",
-    targetJumlah: "12",
-    targetPersen: "100%",
-    satuanVolume: "Laporan",
-    anggaran: 92040000
-  });
-  addKegiatanAnggaranRow({
-    uraian: "Forum Tematik Bakohumas",
-    targetJumlah: "1",
-    targetPersen: "100%",
-    satuanVolume: "Laporan",
-    anggaran: 202150000
-  });
+  syncRingkasanKegiatanTableFromSasaran();
 });
 
 document.getElementById("gasUrlInput").value = getGasUrl();
@@ -2752,7 +2826,7 @@ async function syncFromCloudOnLoad() {
 }
 
 addSasaranBlock();
-addKegiatanAnggaranRow();
+syncRingkasanKegiatanTableFromSasaran();
 if (currentUser) {
   initAppAfterLogin();
 }
