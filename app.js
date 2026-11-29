@@ -328,6 +328,31 @@ function showResetFeedback(message, isError = true) {
   resetFeedback.classList.add(isError ? "error" : "success");
 }
 
+function kembaliKeHalamanLogin(usernameTerisi = "", pesanSukses = "") {
+  resetPasswordBox.classList.add("hidden");
+  resetFeedback.classList.add("hidden");
+  document.getElementById("resetRecoveryCode").value = "";
+  document.getElementById("resetNewPassword").value = "";
+
+  appShell.classList.add("hidden");
+  loginSection.classList.remove("hidden");
+
+  if (usernameTerisi) {
+    document.getElementById("loginUsername").value = usernameTerisi;
+  }
+  document.getElementById("loginPassword").value = "";
+
+  const errEl = document.getElementById("loginError");
+  if (pesanSukses) {
+    errEl.textContent = pesanSukses;
+    errEl.style.color = "#15803d";
+    errEl.classList.remove("hidden");
+  } else {
+    errEl.style.color = "";
+    errEl.classList.add("hidden");
+  }
+}
+
 document.getElementById("btnBukaLupaPassword").addEventListener("click", () => {
   const currentLoginUname = document.getElementById("loginUsername").value.trim();
   if (currentLoginUname) {
@@ -338,16 +363,110 @@ document.getElementById("btnBukaLupaPassword").addEventListener("click", () => {
 });
 
 document.getElementById("btnBatalResetPassword").addEventListener("click", () => {
-  resetPasswordBox.classList.add("hidden");
-  resetFeedback.classList.add("hidden");
-  document.getElementById("resetRecoveryCode").value = "";
-  document.getElementById("resetNewPassword").value = "";
+  kembaliKeHalamanLogin(document.getElementById("resetUsername").value.trim());
+});
+
+document.getElementById("btnKirimKodeEmail").addEventListener("click", async () => {
+  const unameInput = document.getElementById("resetUsername").value.trim().toLowerCase();
+  if (!unameInput) {
+    showResetFeedback("Masukkan username akun terlebih dahulu sebelum mengirim kode.", true);
+    return;
+  }
+
+  const gasUrl = getGasUrl();
+  if (!gasUrl) {
+    showResetFeedback("URL Google Apps Script belum dikonfigurasi.", true);
+    return;
+  }
+
+  const btnKirim = document.getElementById("btnKirimKodeEmail");
+  btnKirim.disabled = true;
+  btnKirim.textContent = "Mengirim...";
+
+  try {
+    const res = await fetch(gasUrl, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "sendResetOtp",
+        payload: { username: unameInput }
+      })
+    });
+    const json = await res.json();
+    if (json.status !== "ok") {
+      showResetFeedback(json.message || "Gagal mengirim kode ke email.", true);
+      return;
+    }
+
+    showResetFeedback(
+      `Kode OTP telah dikirim ke email ${json.maskedEmail || "akun terdaftar"}. Cek kotak masuk/spam lalu masukkan kodenya.`,
+      false
+    );
+  } catch (err) {
+    showResetFeedback("Gagal menghubungi server email: " + err.message, true);
+  } finally {
+    btnKirim.disabled = false;
+    btnKirim.textContent = "Kirim Kode";
+  }
 });
 
 document.getElementById("btnSubmitResetPassword").addEventListener("click", async () => {
   const unameInput = document.getElementById("resetUsername").value.trim().toLowerCase();
   const codeInput = document.getElementById("resetRecoveryCode").value.trim();
   const newPass = document.getElementById("resetNewPassword").value.trim();
+
+  if (!unameInput || !codeInput || !newPass) {
+    showResetFeedback("Lengkapi username, kode OTP dari email, dan password baru.", true);
+    return;
+  }
+
+  if (newPass.length < 6) {
+    showResetFeedback("Password baru minimal 6 karakter.", true);
+    return;
+  }
+
+  const gasUrl = getGasUrl();
+  if (!gasUrl) {
+    showResetFeedback("URL Google Apps Script belum dikonfigurasi.", true);
+    return;
+  }
+
+  try {
+    const res = await fetch(gasUrl, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "verifyOtpAndResetPassword",
+        payload: {
+          username: unameInput,
+          otpCode: codeInput,
+          newPassword: newPass
+        }
+      })
+    });
+    const json = await res.json();
+    if (json.status !== "ok") {
+      showResetFeedback(json.message || "Verifikasi kode OTP gagal.", true);
+      return;
+    }
+
+    if (Array.isArray(json.users) && json.users.length) {
+      usersList = normalizeUsers(json.users);
+    } else {
+      const targetUser = usersList.find(u => String(u.username || "").trim().toLowerCase() === unameInput);
+      if (targetUser) targetUser.password = newPass;
+      usersList = normalizeUsers(usersList);
+    }
+    localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersList));
+
+    kembaliKeHalamanLogin(
+      unameInput,
+      `Password untuk "${unameInput}" berhasil diperbarui. Silakan login dengan password baru.`
+    );
+  } catch (err) {
+    showResetFeedback("Gagal memproses reset password: " + err.message, true);
+  }
+});
 
   if (!unameInput || !codeInput || !newPass) {
     showResetFeedback("Lengkapi username, kode pemulihan, dan password baru.", true);
