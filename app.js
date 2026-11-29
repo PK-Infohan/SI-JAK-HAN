@@ -3,7 +3,7 @@ const DB_PEJABAT_STORAGE_KEY = "db_pejabat_pk_kemhan_v2";
 const USERS_STORAGE_KEY = "users_pk_kemhan_v1";
 const SESSION_STORAGE_KEY = "session_pk_kemhan_v1";
 const GAS_URL_STORAGE_KEY = "arsip_pk_gas_url_v1";
-const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbwRkGekWHxV2MaouNvsvK7hTrhKQz9kPeKe8MTCIEi8gFjYa8wa7pF_oSts8x70RW9a/exec";
+const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbxolfohTjVt31uY5YBSuicWgC-wnqG5F0y0BJ0S1L8-zvpMKqxDGxExfJGw80sDFN9S/exec";
 const MASKED_PASS_PLACEHOLDER = "••••••••••••";
 
 // ==========================================
@@ -264,6 +264,7 @@ let usersList = normalizeUsers(JSON.parse(localStorage.getItem(USERS_STORAGE_KEY
 let arsipList = JSON.parse(localStorage.getItem(ARSIP_STORAGE_KEY) || "[]");
 let currentUser = JSON.parse(sessionStorage.getItem(SESSION_STORAGE_KEY) || "null");
 let currentActiveDoc = null;
+let activeE1Index = 0;
 
 // Elemen DOM
 const loginSection = document.getElementById("loginSection");
@@ -296,6 +297,26 @@ function findEselon2Location(e2Id) {
     if (e2) return { e1, e2 };
   }
   return null;
+}
+
+function ensureValidActiveE1Index() {
+  const list = dbPejabat.eselon1List || [];
+  if (!list.length) {
+    activeE1Index = 0;
+    return -1;
+  }
+  const isAdmin = normalizeRoleValue(currentUser?.role) === "admin";
+  if (!isAdmin && currentUser?.eselon2Id) {
+    const foundIdx = list.findIndex(e1 => (e1.eselon2List || []).some(e2 => e2.id === currentUser.eselon2Id));
+    if (foundIdx >= 0) {
+      activeE1Index = foundIdx;
+      return foundIdx;
+    }
+  }
+  if (activeE1Index < 0 || activeE1Index >= list.length) {
+    activeE1Index = 0;
+  }
+  return activeE1Index;
 }
 
 // ==========================================
@@ -514,7 +535,7 @@ function initAppAfterLogin() {
   document.getElementById("gasConfigBar").classList.toggle("hidden", !isAdmin);
 
   document.getElementById("masterRoleNote").textContent = isAdmin
-    ? "Hak Akses Administrator: Dapat menambah dan mengedit seluruh Eselon I, Eselon II, Eselon III, Eselon IV, serta Staf."
+    ? "Hak Akses Administrator: Setiap Unit Eselon I ditampilkan terpisah per halaman; Eselon II tersusun berjenjang di dalamnya."
     : `Hak Akses Admin Satker: Mengelola struktur Eselon III, Eselon IV, dan Staf pada ${unitLabel}.`;
 
   document.getElementById("arsipRoleNote").textContent = isAdmin
@@ -527,6 +548,7 @@ function initAppAfterLogin() {
     selectLevel.value = "subbag";
   }
 
+  ensureValidActiveE1Index();
   refreshUnitDropdowns();
   syncCoverFromForm();
   updateArsipCounter();
@@ -542,6 +564,7 @@ function showView(view) {
   }
   if (view === "hasil") hasilSection.classList.remove("hidden");
   if (view === "master") {
+    ensureValidActiveE1Index();
     renderMasterTree();
     renderRekapPejabatTable();
     renderDaftarNominatifTable();
@@ -1419,7 +1442,7 @@ document.getElementById("btnCetakNominatif")?.addEventListener("click", () => {
 });
 
 // ==========================================
-// MASTER PEJABAT & STAF BERJENJANG (SESUAI ROLE)
+// MASTER PEJABAT & STAF BERJENJANG (HALAMAN PER ESELON I & JENJANG ESELON II)
 // ==========================================
 function renderStafBlockHtml(stafList = [], scopeType, e1Idx, e2Idx, bagIdx = -1, subIdx = -1) {
   const rowsHtml = (stafList || []).map((staf, sIdx) => `
@@ -1435,7 +1458,7 @@ function renderStafBlockHtml(stafList = [], scopeType, e1Idx, e2Idx, bagIdx = -1
   `).join("");
 
   return `
-    <div class="staf-box" data-staf-scope="${scopeType}">
+    <div class="staf-box" data-staf-scope="${scopeType}" style="margin-top:12px;">
       <div class="section-head">
         <strong>Daftar Staf (Non-PK • Masuk Daftar Nominatif)</strong>
         <button type="button" class="btn btn-outline btn-sm" onclick="tambahStaf('${scopeType}', ${e1Idx}, ${e2Idx}, ${bagIdx}, ${subIdx})">+ Tambah Staf</button>
@@ -1500,120 +1523,165 @@ function readDirectStafRows(containerEl) {
   })).filter(s => s.nama || s.pangkatNrpNip || s.keterangan);
 }
 
+window.pindahHalamanEselon1 = targetIdx => {
+  const total = (dbPejabat.eselon1List || []).length;
+  if (!total) return;
+  syncDomToDbPejabat();
+  activeE1Index = Math.max(0, Math.min(total - 1, Number(targetIdx)));
+  renderMasterTree();
+  renderRekapPejabatTable();
+  renderDaftarNominatifTable();
+  document.getElementById("masterSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
+};
+
 function renderMasterTree() {
   const container = document.getElementById("masterTreeContainer");
   const isAdmin = normalizeRoleValue(currentUser?.role) === "admin";
+  const e1List = dbPejabat.eselon1List || [];
+  const e1Idx = ensureValidActiveE1Index();
+  const e1 = e1Idx >= 0 ? e1List[e1Idx] : null;
+
+  if (!e1) {
+    container.innerHTML = `<div class="box"><p class="muted">Belum ada data Unit Eselon I.</p></div>`;
+    return;
+  }
+
   let html = "";
 
-  (dbPejabat.eselon1List || []).forEach((e1, e1Idx) => {
-    const visibleE2s = (e1.eselon2List || [])
-      .map((e2, e2Idx) => ({ e2, e2Idx }))
-      .filter(item => isAdmin || item.e2.id === currentUser?.eselon2Id);
-
-    if (!isAdmin && visibleE2s.length === 0) return;
-
-    html += `<div class="tree-eselon1" data-e1-idx="${e1Idx}">`;
-
-    if (isAdmin) {
-      html += `
-        <div class="section-head">
-          <span class="tree-badge">Unit Kerja Eselon I #${e1Idx + 1}</span>
-          <div class="toolbar-right">
-            <button type="button" class="btn btn-secondary btn-sm" onclick="tambahEselon2(${e1Idx})">+ Tambah Unit Eselon II</button>
-            ${dbPejabat.eselon1List.length > 1 ? `<button type="button" class="btn btn-danger btn-sm" onclick="hapusEselon1(${e1Idx})">Hapus Eselon I</button>` : ""}
+  // Bar navigasi halaman per Unit Eselon I (agar setiap Eselon I berdiri di halamannya sendiri)
+  if (isAdmin) {
+    html += `
+      <div class="box" style="margin-bottom:16px;padding:12px 14px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;">
+        <div class="section-head" style="gap:10px;flex-wrap:wrap;">
+          <div>
+            <strong>Halaman Eselon I (${e1Idx + 1} dari ${e1List.length})</strong>
+            <div class="muted" style="font-size:12px;">Setiap Unit Eselon I dipisah per halaman agar tidak tercampur dengan Eselon I lainnya.</div>
+          </div>
+          <div class="toolbar-right" style="gap:8px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn btn-outline btn-sm" ${e1Idx <= 0 ? "disabled" : ""} onclick="pindahHalamanEselon1(${e1Idx - 1})">← Halaman Sebelumnya</button>
+            <select class="btn btn-outline btn-sm" style="padding:5px 8px;" onchange="pindahHalamanEselon1(this.value)">
+              ${e1List.map((item, idx) => `
+                <option value="${idx}" ${idx === e1Idx ? "selected" : ""}>Hal ${idx + 1}: ${escAttr(item.namaUnit || "Unit Eselon I")}</option>
+              `).join("")}
+            </select>
+            <button type="button" class="btn btn-outline btn-sm" ${e1Idx >= e1List.length - 1 ? "disabled" : ""} onclick="pindahHalamanEselon1(${e1Idx + 1})">Halaman Berikutnya →</button>
           </div>
         </div>
+      </div>
+    `;
+  }
+
+  const visibleE2s = (e1.eselon2List || [])
+    .map((e2, e2Idx) => ({ e2, e2Idx }))
+    .filter(item => isAdmin || item.e2.id === currentUser?.eselon2Id);
+
+  html += `<div class="tree-eselon1" data-e1-idx="${e1Idx}" style="border:2px solid #7f1d1d;border-radius:10px;padding:16px;background:#fff;">`;
+
+  if (isAdmin) {
+    html += `
+      <div class="section-head" style="padding-bottom:10px;border-bottom:1px solid #e2e8f0;margin-bottom:12px;">
+        <span class="tree-badge">Halaman #${e1Idx + 1} • Unit Kerja Eselon I</span>
+        <div class="toolbar-right">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="tambahEselon2(${e1Idx})">+ Tambah Unit Eselon II</button>
+          ${e1List.length > 1 ? `<button type="button" class="btn btn-danger btn-sm" onclick="hapusEselon1(${e1Idx})">Hapus Eselon I Ini</button>` : ""}
+        </div>
+      </div>
+      <div class="grid-4">
+        <div>
+          <label>Nama Unit Eselon I</label>
+          <input type="text" class="m-e1-unit" value="${escAttr(e1.namaUnit)}" />
+        </div>
+        <div>
+          <label>Jabatan Pimpinan Eselon I</label>
+          <input type="text" class="m-e1-jabatan" value="${escAttr(e1.jabatanPimpinan)}" />
+        </div>
+        <div>
+          <label>Nama Pejabat Eselon I</label>
+          <input type="text" class="m-e1-nama" placeholder="Input nama pejabat..." value="${escAttr(e1.namaPejabat)}" />
+        </div>
+        <div>
+          <label>Pangkat/Korps/Golongan/Ruang & NIP/NRP</label>
+          <input type="text" class="m-e1-pangkat" placeholder="Pangkat/Korps/Gol/Ruang & NIP/NRP..." value="${escAttr(e1.pangkatNrpNip)}" />
+        </div>
+      </div>
+    `;
+  } else {
+    html += `<div style="margin-bottom:12px;"><strong>Unit Kerja Induk: ${e1.namaUnit}</strong></div>`;
+  }
+
+  // Susunan berjenjang Unit Eselon II di bawah Eselon I aktif
+  html += `<div style="margin-top:16px;display:flex;flex-direction:column;gap:14px;">`;
+
+  visibleE2s.forEach(({ e2, e2Idx }, orderIdx) => {
+    html += `
+      <div class="tree-eselon2" data-e2-idx="${e2Idx}" style="margin-left:14px;padding:14px;border-left:4px solid #6b1515;border-top:1px solid #e2e8f0;border-right:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;border-radius:8px;background:#fcfcfd;">
+        <div class="section-head" style="margin-bottom:10px;">
+          <span class="tree-badge e2">Eselon II #${orderIdx + 1} • ${e2.namaUnit || "Unit Eselon II"}</span>
+          <div class="toolbar-right">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="tambahBagian(${e1Idx}, ${e2Idx})">+ Tambah Bagian / Bidang (Eselon III)</button>
+            ${isAdmin && e1.eselon2List.length > 1 ? `<button type="button" class="btn btn-danger btn-sm" onclick="hapusEselon2(${e1Idx}, ${e2Idx})">Hapus Eselon II</button>` : ""}
+          </div>
+        </div>
+
         <div class="grid-4">
           <div>
-            <label>Nama Unit Eselon I</label>
-            <input type="text" class="m-e1-unit" value="${escAttr(e1.namaUnit)}" />
+            <label>Nama Unit Eselon II</label>
+            <input type="text" class="m-e2-unit" value="${escAttr(e2.namaUnit)}" />
           </div>
           <div>
-            <label>Jabatan Pimpinan Eselon I</label>
-            <input type="text" class="m-e1-jabatan" value="${escAttr(e1.jabatanPimpinan)}" />
+            <label>Jabatan Pimpinan Eselon II</label>
+            <input type="text" class="m-e2-jabatan" value="${escAttr(e2.jabatanPimpinan)}" />
           </div>
           <div>
-            <label>Nama Pejabat Eselon I</label>
-            <input type="text" class="m-e1-nama" placeholder="Input nama pejabat..." value="${escAttr(e1.namaPejabat)}" />
+            <label>Nama Pimpinan Eselon II</label>
+            <input type="text" class="m-e2-nama" placeholder="Input nama pimpinan..." value="${escAttr(e2.namaPejabat)}" />
           </div>
           <div>
             <label>Pangkat/Korps/Golongan/Ruang & NIP/NRP</label>
-            <input type="text" class="m-e1-pangkat" placeholder="Pangkat/Korps/Gol/Ruang & NIP/NRP..." value="${escAttr(e1.pangkatNrpNip)}" />
+            <input type="text" class="m-e2-pangkat" placeholder="Pangkat/Korps/Gol/Ruang & NIP/NRP..." value="${escAttr(e2.pangkatNrpNip)}" />
           </div>
         </div>
-      `;
-    } else {
-      html += `<strong>Unit Kerja Induk: ${e1.namaUnit}</strong>`;
-    }
 
-    visibleE2s.forEach(({ e2, e2Idx }) => {
+        ${renderStafBlockHtml(e2.stafList, "e2", e1Idx, e2Idx)}
+
+        <div style="margin-top:14px;display:flex;flex-direction:column;gap:12px;">
+    `;
+
+    (e2.bagianList || []).forEach((bag, bagIdx) => {
       html += `
-        <div class="tree-eselon2" data-e2-idx="${e2Idx}">
-          <div class="section-head">
-            <span class="tree-badge e2">Unit Kerja Eselon II • ${e2.namaUnit}</span>
-            ${isAdmin && e1.eselon2List.length > 1 ? `<button type="button" class="btn btn-danger btn-sm" onclick="hapusEselon2(${e1Idx}, ${e2Idx})">Hapus Eselon II</button>` : ""}
+        <div class="tree-bagian" data-bag-idx="${bagIdx}" style="margin-left:16px;padding:12px;border-left:3px solid #991b1b;border-top:1px solid #e5e7eb;border-right:1px solid #e5e7eb;border-bottom:1px solid #e5e7eb;border-radius:6px;background:#ffffff;">
+          <div class="section-head" style="margin-bottom:8px;">
+            <span class="tree-badge bag">Jenjang Eselon III (Bagian/Bidang) #${bagIdx + 1}</span>
+            <div class="toolbar-right">
+              <button type="button" class="btn btn-primary btn-sm" onclick="tambahSubbag(${e1Idx}, ${e2Idx}, ${bagIdx})">+ Tambah Sub Bagian (Eselon IV)</button>
+              ${e2.bagianList.length > 1 ? `<button type="button" class="btn btn-danger btn-sm" onclick="hapusBagian(${e1Idx}, ${e2Idx}, ${bagIdx})">Hapus Bagian</button>` : ""}
+            </div>
           </div>
+
           <div class="grid-4">
             <div>
-              <label>Nama Unit Eselon II</label>
-              <input type="text" class="m-e2-unit" value="${escAttr(e2.namaUnit)}" />
+              <label>Nama Bagian / Bidang</label>
+              <input type="text" class="m-bag-nama" value="${escAttr(bag.namaBagian)}" />
             </div>
             <div>
-              <label>Jabatan Pimpinan Eselon II</label>
-              <input type="text" class="m-e2-jabatan" value="${escAttr(e2.jabatanPimpinan)}" />
+              <label>Jabatan Kepala Bagian</label>
+              <input type="text" class="m-bag-jabatan" value="${escAttr(bag.jabatanKabag)}" />
             </div>
             <div>
-              <label>Nama Pimpinan Eselon II</label>
-              <input type="text" class="m-e2-nama" placeholder="Input nama pimpinan..." value="${escAttr(e2.namaPejabat)}" />
+              <label>Nama Kepala Bagian</label>
+              <input type="text" class="m-bag-nama-pejabat" placeholder="Input nama pejabat..." value="${escAttr(bag.namaKabag)}" />
             </div>
             <div>
               <label>Pangkat/Korps/Golongan/Ruang & NIP/NRP</label>
-              <input type="text" class="m-e2-pangkat" placeholder="Pangkat/Korps/Gol/Ruang & NIP/NRP..." value="${escAttr(e2.pangkatNrpNip)}" />
+              <input type="text" class="m-bag-pangkat" placeholder="Pangkat/Korps/Gol/Ruang & NIP/NRP..." value="${escAttr(bag.pangkatKabag)}" />
             </div>
           </div>
 
-          ${renderStafBlockHtml(e2.stafList, "e2", e1Idx, e2Idx)}
-
-          <div class="section-head mt-20">
-            <strong>Daftar Eselon III (Bagian/Bidang) & Eselon IV (Subbagian)</strong>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="tambahBagian(${e1Idx}, ${e2Idx})">+ Tambah Bagian / Bidang</button>
-          </div>
-      `;
-
-      (e2.bagianList || []).forEach((bag, bagIdx) => {
-        html += `
-          <div class="tree-bagian" data-bag-idx="${bagIdx}">
-            <div class="section-head">
-              <span class="tree-badge bag">Eselon III (Bagian/Bidang) #${bagIdx + 1}</span>
-              <div class="toolbar-right">
-                <button type="button" class="btn btn-primary btn-sm" onclick="tambahSubbag(${e1Idx}, ${e2Idx}, ${bagIdx})">+ Tambah Sub Bagian</button>
-                ${e2.bagianList.length > 1 ? `<button type="button" class="btn btn-danger btn-sm" onclick="hapusBagian(${e1Idx}, ${e2Idx}, ${bagIdx})">Hapus Bagian</button>` : ""}
-              </div>
-            </div>
-
-            <div class="grid-4">
-              <div>
-                <label>Nama Bagian / Bidang</label>
-                <input type="text" class="m-bag-nama" value="${escAttr(bag.namaBagian)}" />
-              </div>
-              <div>
-                <label>Jabatan Kepala Bagian</label>
-                <input type="text" class="m-bag-jabatan" value="${escAttr(bag.jabatanKabag)}" />
-              </div>
-              <div>
-                <label>Nama Kepala Bagian</label>
-                <input type="text" class="m-bag-nama-pejabat" placeholder="Input nama pejabat..." value="${escAttr(bag.namaKabag)}" />
-              </div>
-              <div>
-                <label>Pangkat/Korps/Golongan/Ruang & NIP/NRP</label>
-                <input type="text" class="m-bag-pangkat" placeholder="Pangkat/Korps/Gol/Ruang & NIP/NRP..." value="${escAttr(bag.pangkatKabag)}" />
-              </div>
-            </div>
-
+          <div style="margin-top:10px;display:flex;flex-direction:column;gap:10px;">
             ${(bag.subbagList || []).map((sub, subIdx) => `
-              <div class="box mt-20 subbag-block" data-sub-idx="${subIdx}">
-                <div class="section-head">
-                  <strong>Sub Bagian (Eselon IV) #${subIdx + 1}</strong>
+              <div class="box subbag-block" data-sub-idx="${subIdx}" style="margin-left:16px;padding:10px 12px;border-left:3px solid #b45309;background:#fffbeb;">
+                <div class="section-head" style="margin-bottom:8px;">
+                  <strong>Jenjang Eselon IV (Sub Bagian) #${subIdx + 1}</strong>
                   ${bag.subbagList.length > 1 ? `<button type="button" class="btn btn-danger btn-sm" onclick="hapusSubbag(${e1Idx}, ${e2Idx}, ${bagIdx}, ${subIdx})">Hapus Sub Bagian</button>` : ""}
                 </div>
                 <div class="grid-4">
@@ -1638,15 +1706,17 @@ function renderMasterTree() {
               </div>
             `).join("")}
           </div>
-        `;
-      });
-
-      html += `</div>`;
+        </div>
+      `;
     });
 
-    html += `</div>`;
+    html += `
+        </div>
+      </div>
+    `;
   });
 
+  html += `</div></div>`;
   container.innerHTML = html;
 }
 
@@ -1751,9 +1821,11 @@ window.tambahEselon1 = () => {
       }
     ]
   });
+  activeE1Index = dbPejabat.eselon1List.length - 1;
   renderMasterTree();
   renderRekapPejabatTable();
   renderDaftarNominatifTable();
+  document.getElementById("masterSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
 };
 
 document.getElementById("btnTambahEselon1")?.addEventListener("click", () => {
@@ -1764,6 +1836,10 @@ window.hapusEselon1 = e1Idx => {
   if (!confirm("Hapus unit Eselon I ini beserta seluruh Eselon II, III, IV, dan Staf di dalamnya?")) return;
   syncDomToDbPejabat();
   dbPejabat.eselon1List.splice(e1Idx, 1);
+  if (!dbPejabat.eselon1List.length) {
+    dbPejabat = normalizePejabatDb(structuredClone(DEFAULT_DB_PEJABAT));
+  }
+  activeE1Index = Math.max(0, Math.min(activeE1Index, dbPejabat.eselon1List.length - 1));
   renderMasterTree();
   renderRekapPejabatTable();
   renderDaftarNominatifTable();
@@ -1907,6 +1983,7 @@ document.getElementById("btnResetMaster").addEventListener("click", () => {
   if (normalizeRoleValue(currentUser?.role) !== "admin") return;
   if (!confirm("Kembalikan struktur Eselon I, II, III, dan IV ke bawaan awal?")) return;
   dbPejabat = normalizePejabatDb(structuredClone(DEFAULT_DB_PEJABAT));
+  activeE1Index = 0;
   localStorage.setItem(DB_PEJABAT_STORAGE_KEY, JSON.stringify(dbPejabat));
   renderMasterTree();
   renderRekapPejabatTable();
@@ -2204,6 +2281,7 @@ document.getElementById("btnTarikArsipGas").addEventListener("click", async () =
       if (json.masterPejabat && Array.isArray(json.masterPejabat.eselon1List)) {
         dbPejabat = normalizePejabatDb(json.masterPejabat);
         localStorage.setItem(DB_PEJABAT_STORAGE_KEY, JSON.stringify(dbPejabat));
+        ensureValidActiveE1Index();
         if (!masterSection.classList.contains("hidden")) {
           renderMasterTree();
           renderRekapPejabatTable();
@@ -2244,6 +2322,7 @@ async function syncFromCloudOnLoad() {
       if (json.masterPejabat && Array.isArray(json.masterPejabat.eselon1List)) {
         dbPejabat = normalizePejabatDb(json.masterPejabat);
         localStorage.setItem(DB_PEJABAT_STORAGE_KEY, JSON.stringify(dbPejabat));
+        ensureValidActiveE1Index();
         if (!masterSection.classList.contains("hidden")) {
           renderMasterTree();
           renderRekapPejabatTable();
