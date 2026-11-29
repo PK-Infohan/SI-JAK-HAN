@@ -246,7 +246,7 @@ th { background: #e2e8f0; text-align: left; }
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
 }
 
-/* Lembar Lampiran 3 (Orientasi Landscape) */
+/* Lembar Lampiran II (Orientasi Landscape) */
 .lembaran-landscape {
   width: 297mm;
   min-height: 210mm;
@@ -418,17 +418,19 @@ th { background: #e2e8f0; text-align: left; }
   line-height: 1.38;
 }
 
-/* Blok Kanan Atas Lampiran */
+/* Blok Kanan Atas Lampiran (Fleksibel untuk Nama Satker Panjang) */
 .lampiran-kanan-wrap {
   display: flex;
   justify-content: flex-end;
   margin-top: -4mm;
-  margin-bottom: 26px;
+  margin-bottom: 22px;
 }
 .lampiran-kanan-atas {
-  width: 245px;
-  text-align: justify;
-  text-align-last: justify;
+  min-width: 245px;
+  max-width: 360px;
+  width: auto;
+  text-align: left;
+  text-align-last: auto;
   font-size: 10.5pt;
   line-height: 1.35;
 }
@@ -491,7 +493,7 @@ th { background: #e2e8f0; text-align: left; }
   padding-bottom: 2px;
 }
 
-/* Tabel Lampiran 3 (Landscape 9 Kolom) */
+/* Tabel Lampiran II (Landscape 9 Kolom) */
 .lampiran3-table th,
 .lampiran3-table td {
   font-size: 9.5pt;
@@ -558,7 +560,7 @@ th { background: #e2e8f0; text-align: left; }
 .rincian-keg-table td.col-rp {
   text-align: left;
   white-space: nowrap;
-  width: 185px;
+  width: 175px;
 }
 
 /* Blok Tanda Tangan: Center, Jarak Paragraf Terakhir Lega & Nama Sejajar */
