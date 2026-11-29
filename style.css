@@ -464,45 +464,29 @@ th { background: #e2e8f0; text-align: left; }
 }
 
 /* Tabel Lampiran 4 Kolom (Halaman 2) */
-.lampiran-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 8px;
-  border: 1px solid #000;
-}
-.lampiran-table th,
-.lampiran-table td {
-  border: 1px solid #000;
-  padding: 5px 7px;
-  font-size: 10.5pt;
-  line-height: 1.32;
-  vertical-align: top;
-  text-align: justify;
-}
-.lampiran-table th {
-  font-weight: 700;
-  text-align: center;
-  background: transparent;
-}
 .lampiran-table td.col-ind {
-  text-align: left !important;
+  text-align: justify !important;
 }
+
 .ind-inline-wrap {
   display: flex;
   align-items: flex-start;
   gap: 5px;
-  text-align: left;
+  text-align: justify;
 }
+
 .ind-inline-num {
   flex: 0 0 18px;
   width: 18px;
   text-align: left;
   line-height: 1.32;
 }
+
 .ind-inline-text {
   flex: 1 1 auto;
   min-width: 0;
-  text-align: left;
+  text-align: justify;
+  text-align-last: left;
   line-height: 1.32;
 }
 .lampiran-table tr.ind-sub-row td.col-ind,
