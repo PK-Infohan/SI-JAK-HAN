@@ -243,11 +243,14 @@ function normalizePejabatDb(rawDb) {
   const base = rawDb && Array.isArray(rawDb.eselon1List) ? rawDb : structuredClone(DEFAULT_DB_PEJABAT);
   base.eselon1List.forEach(e1 => {
     e1.stafList = Array.isArray(e1.stafList) ? e1.stafList : [];
-    (e1.eselon2List || []).forEach(e2 => {
+    e1.eselon2List = Array.isArray(e1.eselon2List) ? e1.eselon2List : [];
+    e1.eselon2List.forEach(e2 => {
       e2.stafList = Array.isArray(e2.stafList) ? e2.stafList : [];
-      (e2.bagianList || []).forEach(bag => {
+      e2.bagianList = Array.isArray(e2.bagianList) ? e2.bagianList : [];
+      e2.bagianList.forEach(bag => {
         bag.stafList = Array.isArray(bag.stafList) ? bag.stafList : [];
-        (bag.subbagList || []).forEach(sub => {
+        bag.subbagList = Array.isArray(bag.subbagList) ? bag.subbagList : [];
+        bag.subbagList.forEach(sub => {
           sub.stafList = Array.isArray(sub.stafList) ? sub.stafList : [];
         });
       });
@@ -314,7 +317,7 @@ document.getElementById("loginForm").addEventListener("submit", e => {
 
   errEl.style.color = "";
   errEl.classList.add("hidden");
-  currentUser = found;
+  currentUser = { ...found, role: normalizeRoleValue(found.role) };
   sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(currentUser));
   initAppAfterLogin();
 });
@@ -484,9 +487,11 @@ function initAppAfterLogin() {
     u => String(u.username || "").trim().toLowerCase() === String(currentUser.username || "").trim().toLowerCase()
   );
   if (latestUser) {
-    currentUser = latestUser;
-    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(currentUser));
+    currentUser = { ...latestUser, role: normalizeRoleValue(latestUser.role) };
+  } else {
+    currentUser = { ...currentUser, role: normalizeRoleValue(currentUser.role) };
   }
+  sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(currentUser));
 
   loginSection.classList.add("hidden");
   appShell.classList.remove("hidden");
@@ -1697,7 +1702,7 @@ function syncDomToDbPejabat() {
   });
 }
 
-document.getElementById("btnTambahEselon1").addEventListener("click", () => {
+window.tambahEselon1 = () => {
   if (normalizeRoleValue(currentUser?.role) !== "admin") return;
   syncDomToDbPejabat();
   dbPejabat.eselon1List.push({
@@ -1744,6 +1749,10 @@ document.getElementById("btnTambahEselon1").addEventListener("click", () => {
   renderMasterTree();
   renderRekapPejabatTable();
   renderDaftarNominatifTable();
+};
+
+document.getElementById("btnTambahEselon1")?.addEventListener("click", () => {
+  window.tambahEselon1();
 });
 
 window.hapusEselon1 = e1Idx => {
@@ -1756,7 +1765,9 @@ window.hapusEselon1 = e1Idx => {
 };
 
 window.tambahEselon2 = e1Idx => {
+  if (normalizeRoleValue(currentUser?.role) !== "admin") return;
   syncDomToDbPejabat();
+  if (!dbPejabat.eselon1List?.[e1Idx]) return;
   dbPejabat.eselon1List[e1Idx].eselon2List.push({
     id: "E2-" + Date.now(),
     namaUnit: "Biro / Pusat / Direktorat Baru",
