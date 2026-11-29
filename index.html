@@ -29,13 +29,16 @@
         <button type="button" id="btnBukaLupaPassword" class="btn btn-outline" style="width:100%;margin-top:8px;">Lupa Password?</button>
       </form>
 
-      <div id="resetPasswordBox" class="reset-box hidden">
+    <div id="resetPasswordBox" class="reset-box hidden">
         <h3>Reset Password Akun</h3>
-        <p class="muted">Masukkan username, kode pemulihan sistem, lalu tentukan password baru.</p>
+        <p class="muted">Masukkan username, kirim kode OTP ke email terdaftar, lalu masukkan password baru.</p>
         <label>Username Akun</label>
-        <input type="text" id="resetUsername" placeholder="Contoh: admin" />
-        <label>Kode Pemulihan</label>
-        <input type="password" id="resetRecoveryCode" placeholder="Masukkan kode pemulihan..." />
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input type="text" id="resetUsername" placeholder="Contoh: admin" style="flex:1;" />
+          <button type="button" id="btnKirimKodeEmail" class="btn btn-secondary btn-sm">Kirim Kode</button>
+        </div>
+        <label>Kode OTP dari Email</label>
+        <input type="text" id="resetRecoveryCode" placeholder="Masukkan 6 digit kode dari email..." maxlength="6" />
         <label>Password Baru</label>
         <input type="password" id="resetNewPassword" placeholder="Minimal 6 karakter..." />
         <p id="resetFeedback" class="reset-feedback hidden"></p>
@@ -44,7 +47,6 @@
           <button type="button" id="btnSubmitResetPassword" class="btn btn-primary btn-sm">Simpan Password Baru</button>
         </div>
       </div>
-    </div>
   </section>
 
   <!-- APLIKASI UTAMA -->
