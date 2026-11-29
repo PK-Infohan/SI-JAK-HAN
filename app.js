@@ -2022,18 +2022,22 @@ async function saveToArsip(doc) {
   localStorage.setItem(ARSIP_STORAGE_KEY, JSON.stringify(arsipList));
   updateArsipCounter();
 
-  const gasUrl = getGasUrl();
-  if (gasUrl) {
-    try {
-      await fetch(gasUrl, {
-        method: "POST",
-        body: JSON.stringify({ action: "savePK", payload: doc })
-      });
-    } catch (err) {
-      console.warn("Gagal sinkron ke Google Sheets:", err);
-    }
+ const gasUrl = getGasUrl();
+if (gasUrl) {
+  try {
+    const res = await fetch(gasUrl, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "saveUsers", payload: usersList })
+    });
+    const json = await res.json();
+    if (json.status !== "ok") throw new Error("Respons server tidak valid");
+  } catch (err) {
+    alert("Tersimpan di browser, tetapi GAGAL masuk ke Spreadsheet: " + err.message);
+    return;
   }
 }
+alert("Daftar akun pengguna, email & hak akses berhasil disimpan.");
 
 function renderArsipTable() {
   const tbody = document.getElementById("arsipTableBody");
