@@ -1352,36 +1352,79 @@ function renderPerjanjianKinerja(data) {
   `;
 
   // Lembar Ketiga (Lampiran II - Landscape):
-  const namaKegiatanL3 = kegList.find(k => k.namaKegiatan)?.namaKegiatan
+    const namaKegiatanL3 = kegList.find(k => k.namaKegiatan)?.namaKegiatan
     || data.unitKegiatanLabel || data.subbag || data.bagian || data.eselon2 || data.eselon1 || "-";
 
-  const sasaranUtamaL3 = (data.sasaranList || [])
-    .map((sObj, i) => `${i + 1}. ${String(sObj.sasaran || "").replace(/^\s*\d+[\.\)]\s*/, "")}`)
-    .filter(Boolean)
-    .join("<br />") || "-";
+  const sasaranArrL3 = (data.sasaranList || [])
+    .map((sObj, i) => ({
+      no: `${i + 1}.`,
+      teks: String(sObj.sasaran || "").replace(/^\s*\d+[\.\)]\s*/, "").trim()
+    }))
+    .filter(item => item.teks);
 
-  const indikatorUtamaL3 = (data.sasaranList || [])
-    .flatMap(sObj => (sObj.indikatorList || []).map((ind, idx) => `${idx + 1}. ${String(ind.indikator || "").replace(/^\s*(?:\d+[\.\)]|-)\s*/, "")}`))
-    .filter(Boolean)
-    .join("<br /><br />") || "-";
+  const sasaranUtamaL3Html = sasaranArrL3.length
+    ? `
+      <table class="sub-no-table">
+        <tbody>
+          ${sasaranArrL3.map(item => `
+            <tr>
+              <td class="col-sub-no">${item.no}</td>
+              <td class="col-sub-teks">${item.teks}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    `
+    : "-";
+
+  const indikatorArrL3 = (data.sasaranList || [])
+    .flatMap(sObj => (sObj.indikatorList || []).map((ind, idx) => ({
+      no: `${idx + 1}.`,
+      teks: String(ind.indikator || "").replace(/^\s*(?:\d+[\.\)]|-)\s*/, "").trim()
+    })))
+    .filter(item => item.teks);
+
+  const indikatorUtamaL3Html = indikatorArrL3.length
+    ? `
+      <table class="sub-no-table">
+        <tbody>
+          ${indikatorArrL3.map(item => `
+            <tr>
+              <td class="col-sub-no">${item.no}</td>
+              <td class="col-sub-teks">${item.teks}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    `
+    : "-";
 
   const outputRowsL3 = kegList.length
     ? kegList
     : [{ namaKegiatan: namaKegiatanL3, uraian: "-", targetJumlah: "-", targetPersen: "100%", satuanVolume: "Laporan", anggaran: 0 }];
 
   const lampiran3RowsHtml = outputRowsL3.map((k, idx) => {
-    const cleanOutput = String(k.uraian || "-").replace(/^\s*(?:\d+[\.\)]|-)\s*/, "");
+    const cleanOutput = String(k.uraian || "-").replace(/^\s*(?:\d+[\.\)]|-)\s*/, "").trim();
     const jmlTampil = k.targetJumlah || "-";
     const persenTampil = formatPersenTeks(k.targetPersen) || "100%";
     const satuanTampil = k.satuanVolume || "Laporan";
 
     return `
       <tr>
-        ${idx === 0 ? `<td rowspan="${outputRowsL3.length}" style="text-align:center;">1</td>` : ""}
+        ${idx === 0 ? `<td rowspan="${outputRowsL3.length}" style="text-align:center;">1.</td>` : ""}
         ${idx === 0 ? `<td rowspan="${outputRowsL3.length}">${namaKegiatanL3}</td>` : ""}
-        ${idx === 0 ? `<td rowspan="${outputRowsL3.length}">${sasaranUtamaL3}</td>` : ""}
-        ${idx === 0 ? `<td rowspan="${outputRowsL3.length}">${indikatorUtamaL3}</td>` : ""}
-        <td>${idx + 1}. ${cleanOutput}</td>
+        ${idx === 0 ? `<td rowspan="${outputRowsL3.length}" class="col-sub-wrap">${sasaranUtamaL3Html}</td>` : ""}
+        ${idx === 0 ? `<td rowspan="${outputRowsL3.length}" class="col-sub-wrap">${indikatorUtamaL3Html}</td>` : ""}
+        <td class="col-sub-wrap">
+          <table class="sub-no-table">
+            <tbody>
+              <tr>
+                <td class="col-sub-no">${idx + 1}.</td>
+                <td class="col-sub-teks">${cleanOutput}</td>
+              </tr>
+            </tbody>
+          </table>
+        </td>
         <td style="text-align:center;">${jmlTampil}</td>
         <td style="text-align:center;">${persenTampil}</td>
         <td style="text-align:center;">${satuanTampil}</td>
@@ -1389,7 +1432,6 @@ function renderPerjanjianKinerja(data) {
       </tr>
     `;
   }).join("");
-
   const lembaran3Html = `
     <div id="lembaran3" class="lembaran lembaran-landscape">
       ${lampiran2KananHtml}
