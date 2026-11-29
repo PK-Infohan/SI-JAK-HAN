@@ -1386,7 +1386,8 @@ function renderPerjanjianKinerja(data) {
       </div>
     </div>
   `;
-// ==========================================
+
+  // ==========================================
   // LEMBAR KETIGA (LAMPIRAN II - LANDSCAPE)
   // - Nama Kegiatan 1x (rowspan seluruh baris)
   // - Sasaran Kegiatan 1x per sasaran (rowspan & nomor "-") jika Indikator > 1
@@ -1539,7 +1540,6 @@ function renderPerjanjianKinerja(data) {
       ${ttdBlokHtml}
     </div>
   `;
-
 
   dokumenPK.innerHTML = `
     <div id="lembaran1" class="lembaran">
