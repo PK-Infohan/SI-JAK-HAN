@@ -1465,22 +1465,21 @@ const totalL3Rows = lampiran3Entries.length;
         ${judulJabatanP1}<br />
         TAHUN ${data.tahun}
       </div>
-
-      <table class="lampiran-table lampiran3-table">
+<table class="lampiran-table lampiran3-table">
         <thead>
           <tr>
-            <th rowspan="2" style="width:36px;">No.</th>
-            <th rowspan="2" style="width:12%;">Nama Kegiatan</th>
-            <th rowspan="2" style="width:16%;">Sasaran Kegiatan</th>
-            <th rowspan="2" style="width:19%;">Indikator Kinerja</th>
-            <th rowspan="2" style="width:20%;">Output Indikator Kinerja Kegiatan</th>
-            <th colspan="2">Target Kinerja</th>
-            <th rowspan="2" style="width:7%;">Satuan Volume</th>
-            <th rowspan="2" style="width:12%;">Jumlah Anggaran Rp</th>
+            <th rowspan="2" style="width:32px;">No.</th>
+            <th rowspan="2" style="width:11%;">Nama Kegiatan</th>
+            <th rowspan="2" style="width:22%;">Sasaran Kegiatan</th>
+            <th rowspan="2" style="width:18%;">Indikator Kinerja</th>
+            <th rowspan="2" style="width:18%;">Output Indikator Kinerja Kegiatan</th>
+            <th colspan="2" style="width:10%;">Target Kinerja</th>
+            <th rowspan="2" style="width:6%;">Satuan Volume</th>
+            <th rowspan="2" style="width:11%;">Jumlah Anggaran Rp</th>
           </tr>
           <tr>
-            <th style="width:5%;">Jumlah</th>
-            <th style="width:5%;">%</th>
+            <th style="width:6%;">Jumlah</th>
+            <th style="width:4%;">%</th>
           </tr>
           <tr class="kol-nomor-bar">
             <th>1</th>
