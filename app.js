@@ -1113,28 +1113,29 @@ function renderPerjanjianKinerja(data) {
       </table>
     </div>
   `;
-const ttdBlokHtml = `
-    <div class="ttd-row" style="display:flex;align-items:stretch;justify-content:space-between;gap:24px;">
-      <div class="ttd-col" style="flex:1;display:flex;flex-direction:column;">
-        <div class="ttd-top">
-          <div class="ttd-tanggal">&nbsp;</div>
-          <div class="ttd-jabatan">Pihak Kedua<br />${p2TtdJabatan}</div>
+
+  const ttdBlokHtml = `
+    <div class="ttd-row" style="display:flex;align-items:stretch;justify-content:space-between;gap:24px;margin-top:24px;text-align:center;">
+      <div class="ttd-col" style="flex:1;display:flex;flex-direction:column;text-align:center;">
+        <div class="ttd-top" style="text-align:center;">
+          <div class="ttd-tanggal" style="text-align:center;">&nbsp;</div>
+          <div class="ttd-jabatan" style="text-align:center;">Pihak Kedua<br />${p2TtdJabatan}</div>
         </div>
-        <div class="ttd-bottom" style="margin-top:auto;padding-top:16px;">
-          <div class="ttd-space"></div>
-          <div class="ttd-nama">${data.pihakKedua.nama}</div>
-          <div class="ttd-pangkat">${data.pihakKedua.pangkat}</div>
+        <div class="ttd-bottom" style="margin-top:auto;padding-top:28px;text-align:center;">
+          <div class="ttd-space" style="height:36px;"></div>
+          <div class="ttd-nama" style="text-align:center;">${data.pihakKedua.nama}</div>
+          <div class="ttd-pangkat" style="text-align:center;">${data.pihakKedua.pangkat}</div>
         </div>
       </div>
-      <div class="ttd-col" style="flex:1;display:flex;flex-direction:column;">
-        <div class="ttd-top">
-          <div class="ttd-tanggal">${data.tempatTanggal}</div>
-          <div class="ttd-jabatan">Pihak Pertama<br />${p1TtdJabatan}</div>
+      <div class="ttd-col" style="flex:1;display:flex;flex-direction:column;text-align:center;">
+        <div class="ttd-top" style="text-align:center;">
+          <div class="ttd-tanggal" style="text-align:center;">${data.tempatTanggal}</div>
+          <div class="ttd-jabatan" style="text-align:center;">Pihak Pertama<br />${p1TtdJabatan}</div>
         </div>
-        <div class="ttd-bottom" style="margin-top:auto;padding-top:16px;">
-          <div class="ttd-space"></div>
-          <div class="ttd-nama">${data.pihakPertama.nama}</div>
-          <div class="ttd-pangkat">${data.pihakPertama.pangkat}</div>
+        <div class="ttd-bottom" style="margin-top:auto;padding-top:28px;text-align:center;">
+          <div class="ttd-space" style="height:36px;"></div>
+          <div class="ttd-nama" style="text-align:center;">${data.pihakPertama.nama}</div>
+          <div class="ttd-pangkat" style="text-align:center;">${data.pihakPertama.pangkat}</div>
         </div>
       </div>
     </div>
