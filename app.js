@@ -1756,7 +1756,7 @@ function renderMasterTree() {
     html += `
       <div class="box" style="margin-top:14px;padding:10px 12px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;">
         <div class="section-head" style="gap:8px;flex-wrap:wrap;">
-          <strong style="color:#7f1d1d;">Eselon II Aktif di Paling Atas: ${escAttr(visibleE2s[0]?.e2?.namaUnit || "")}</strong>
+          <strong style="color:#7f1d1d;">Eselon II: ${escAttr(visibleE2s[0]?.e2?.namaUnit || "")}</strong>
           <div class="toolbar-right" style="gap:8px;align-items:center;">
             <label style="margin:0;font-size:12px;">Tampilkan Eselon II di Atas:</label>
             <select class="btn btn-outline btn-sm" style="padding:5px 8px;" onchange="pilihEselon2Aktif(this.value)">
