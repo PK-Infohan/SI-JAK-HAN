@@ -540,19 +540,35 @@ th { background: #e2e8f0; text-align: left; }
 }
 
 /* Blok Tanda Tangan: Koma Setelah Jabatan & Jarak Ke Nama 4 Kali Enter (84px) */
+.doc-body-block .paragraf:last-child {
+  margin-bottom: 24px !important;
+}
 .ttd-row {
   display: flex !important;
   align-items: stretch !important;
   justify-content: space-between !important;
-  gap: 24px;
+  gap: 24px !important;
+  margin-top: 24px !important;
+  text-align: center !important;
 }
+
 .ttd-col {
-  flex: 1 1 0;
+  flex: 1 1 0 !important;
   display: flex !important;
   flex-direction: column !important;
+  text-align: center !important;
+}
+.ttd-top,
+.ttd-bottom,
+.ttd-tanggal,
+.ttd-jabatan,
+.ttd-nama,
+.ttd-pangkat {
+  text-align: center !important;
 }
 .ttd-bottom {
   margin-top: auto !important;
+  padding-top: 28px !important;
 }
 .ttd-tanggal {
   margin-bottom: 4px;
