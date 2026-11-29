@@ -236,7 +236,6 @@ function canViewPasswordForRow(targetUser) {
     return true;
   }
 
-  // Semua administrator selain Super Admin ("admin") dapat melihat password akun lain KECUALI password Super Admin
   return !isProtectedAdminAccount(targetUser);
 }
 
@@ -308,10 +307,12 @@ document.getElementById("loginForm").addEventListener("submit", e => {
   const found = usersList.find(u => u.username.trim().toLowerCase() === uname && u.password === pass);
   if (!found) {
     errEl.textContent = "Username atau password tidak sesuai.";
+    errEl.style.color = "";
     errEl.classList.remove("hidden");
     return;
   }
 
+  errEl.style.color = "";
   errEl.classList.add("hidden");
   currentUser = found;
   sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(currentUser));
@@ -397,9 +398,9 @@ document.getElementById("btnKirimKodeEmail").addEventListener("click", async () 
       return;
     }
 
-    showResetFeedback(
-      `Kode OTP telah dikirim ke email ${json.maskedEmail || "akun terdaftar"}. Cek kotak masuk/spam lalu masukkan kodenya.`,
-      false
+    kembaliKeHalamanLogin(
+      unameInput,
+      `Kode OTP telah dikirim ke email ${json.maskedEmail || "akun terdaftar"}. Silakan cek email dan login kembali setelah reset password.`
     );
   } catch (err) {
     showResetFeedback("Gagal menghubungi server email: " + err.message, true);
@@ -464,104 +465,6 @@ document.getElementById("btnSubmitResetPassword").addEventListener("click", asyn
     );
   } catch (err) {
     showResetFeedback("Gagal memproses reset password: " + err.message, true);
-  }
-});
-
-  if (!unameInput || !codeInput || !newPass) {
-    showResetFeedback("Lengkapi username, kode pemulihan, dan password baru.", true);
-    return;
-  }
-
-  if (codeInput !== RECOVERY_CODE) {
-    showResetFeedback("Kode pemulihan tidak sesuai.", true);
-    return;
-  }
-
-  if (newPass.length < 6) {
-    showResetFeedback("Password baru minimal 6 karakter.", true);
-    return;
-  }
-
-  usersList = normalizeUsers(usersList);
-  let targetUser = usersList.find(u => String(u.username || "").trim().toLowerCase() === unameInput);
-
-  if (!targetUser && unameInput === "admin") {
-    targetUser = structuredClone(DEFAULT_USERS[0]);
-    usersList.unshift(targetUser);
-  }
-
-  if (!targetUser) {
-    showResetFeedback("Username tidak ditemukan dalam daftar akun.", true);
-    return;
-  }
-
-  targetUser.password = newPass;
-  localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersList));
-
-  const targetEmail = String(targetUser.email || "").trim();
-  const subjectText = encodeURIComponent("Reset Password Akun SI JAK HAN");
-  const bodyText = encodeURIComponent(
-    `Halo ${targetUser.namaTampilan || targetUser.username},\n\n` +
-    `Password untuk akun SI JAK HAN Anda telah diperbarui.\n` +
-    `Username      : ${targetUser.username}\n` +
-    `Password Baru : ${newPass}\n\n` +
-    `Segera login dan ganti password Anda secara berkala.`
-  );
-
-  let emailTerkirimOtomatis = false;
-  const gasUrl = getGasUrl();
-  if (gasUrl) {
-    try {
-      await fetch(gasUrl, {
-        method: "POST",
-        body: JSON.stringify({ action: "saveUsers", payload: usersList })
-      });
-      if (targetEmail) {
-        const mailRes = await fetch(gasUrl, {
-          method: "POST",
-          body: JSON.stringify({
-            action: "sendResetEmail",
-            payload: {
-              to: targetEmail,
-              username: targetUser.username,
-              namaTampilan: targetUser.namaTampilan || targetUser.username,
-              newPassword: newPass
-            }
-          })
-        });
-        try {
-          const mailJson = await mailRes.json();
-          if (mailJson && (mailJson.status === "ok" || mailJson.sent === true)) {
-            emailTerkirimOtomatis = true;
-          }
-        } catch (_) {}
-      }
-    } catch (err) {
-      console.warn("Gagal sinkron password baru / kirim email ke Google Sheets:", err);
-    }
-  }
-
-  document.getElementById("loginUsername").value = targetUser.username;
-  document.getElementById("loginPassword").value = "";
-  document.getElementById("resetRecoveryCode").value = "";
-  document.getElementById("resetNewPassword").value = "";
-
-  if (targetEmail && !emailTerkirimOtomatis) {
-    window.open(`mailto:${encodeURIComponent(targetEmail)}?subject=${subjectText}&body=${bodyText}`, "_blank");
-    showResetFeedback(
-      `Password untuk "${targetUser.username}" diperbarui dan draf email ke ${targetEmail} dibuka.`,
-      false
-    );
-  } else if (targetEmail && emailTerkirimOtomatis) {
-    showResetFeedback(
-      `Password untuk "${targetUser.username}" berhasil diperbarui dan dikirim ke email ${targetEmail}.`,
-      false
-    );
-  } else {
-    showResetFeedback(
-      `Password untuk "${targetUser.username}" berhasil diperbarui (alamat email akun belum diisi di Manajemen Akun).`,
-      false
-    );
   }
 });
 
@@ -1970,6 +1873,7 @@ async function handleSimpanMaster() {
     try {
       await fetch(gasUrl, {
         method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({ action: "saveMasterPejabat", payload: dbPejabat })
       });
     } catch (err) {
@@ -2118,7 +2022,7 @@ document.getElementById("btnSimpanUsers").addEventListener("click", async () => 
     }
   }
 
-const gasUrl = getGasUrl();
+  const gasUrl = getGasUrl();
   if (gasUrl) {
     try {
       const res = await fetch(gasUrl, {
@@ -2135,7 +2039,6 @@ const gasUrl = getGasUrl();
   }
   alert("Daftar akun pengguna, email & hak akses berhasil disimpan.");
 });
-
 
 // ==========================================
 // ARSIP & GOOGLE SHEETS
@@ -2158,7 +2061,6 @@ async function saveToArsip(doc) {
     }
   }
 }
-
 
 function renderArsipTable() {
   const tbody = document.getElementById("arsipTableBody");
@@ -2209,6 +2111,7 @@ window.hapusArsip = async idx => {
     try {
       await fetch(gasUrl, {
         method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({ action: "deletePK", payload: { id: deletedDoc.id } })
       });
     } catch (err) {
