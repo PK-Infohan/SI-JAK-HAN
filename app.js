@@ -1259,7 +1259,7 @@ function renderPerjanjianKinerja(data) {
     const isMultiple = inds.length > 1;
 
     inds.forEach((ind, idx) => {
-      const cleanIndikator = String(ind.indikator || "").replace(/^\s*(?:\d+[\.\)]|-)\s*/, "");
+      const cleanIndikator = String(ind.indikator || "").replace(/^\s*(?:\d+[\.\)]|-)\s*/, "").trim();
       const prefixMarker = isMultiple ? `${idx + 1}.` : "-";
       const rowClasses = [];
       if (idx > 0) rowClasses.push("ind-sub-row");
@@ -1389,10 +1389,6 @@ function renderPerjanjianKinerja(data) {
 
   // ==========================================
   // LEMBAR KETIGA (LAMPIRAN II - LANDSCAPE)
-  // - Nama Kegiatan 1x (rowspan seluruh baris)
-  // - Sasaran Kegiatan 1x per sasaran (rowspan & nomor "-") jika Indikator > 1
-  // - Output Indikator Kinerja: "-" jika 1 item, "1.", "2.", dst. jika > 1 item
-  // - Huruf awal & baris di bawahnya sejajar lurus (.l3-line)
   // ==========================================
   const lampiran3RowsHtml = [];
   let indSeq = 0;
@@ -1507,18 +1503,18 @@ function renderPerjanjianKinerja(data) {
       <table class="lampiran-table lampiran3-table">
         <thead>
           <tr>
-            <th rowspan="2" style="width:32px;">No.</th>
+            <th rowspan="2" style="width:30px;">No.</th>
             <th rowspan="2" style="width:11%;">Nama Kegiatan</th>
-            <th rowspan="2" style="width:22%;">Sasaran Kegiatan</th>
-            <th rowspan="2" style="width:18%;">Indikator Kinerja</th>
-            <th rowspan="2" style="width:18%;">Output Indikator Kinerja Kegiatan</th>
-            <th colspan="2" style="width:10%;">Target Kinerja</th>
+            <th rowspan="2" style="width:21%;">Sasaran Kegiatan</th>
+            <th rowspan="2" style="width:17%;">Indikator Kinerja</th>
+            <th rowspan="2" style="width:17%;">Output Indikator Kinerja Kegiatan</th>
+            <th colspan="2" style="width:13%;">Target Kinerja</th>
             <th rowspan="2" style="width:6%;">Satuan Volume</th>
             <th rowspan="2" style="width:11%;">Jumlah Anggaran Rp</th>
           </tr>
           <tr>
-            <th style="width:6%;">Jumlah</th>
-            <th style="width:4%;">%</th>
+            <th style="width:8%;white-space:nowrap;">Jumlah</th>
+            <th style="width:5%;white-space:nowrap;">%</th>
           </tr>
           <tr class="kol-nomor-bar">
             <th>1</th>
@@ -1625,7 +1621,7 @@ function renderPerjanjianKinerja(data) {
 }
 
 // ==========================================
-// DATA JABATAN PEJABAT (MENGIKUTI ESELON II TERPILIH) & DAFTAR NOMINATIF
+// DATA JABATAN PEJABAT & DAFTAR NOMINATIF
 // ==========================================
 function parsePangkatDanNipNrp(rawStr) {
   const txt = String(rawStr || "").trim();
@@ -1920,7 +1916,7 @@ document.getElementById("btnCetakNominatif")?.addEventListener("click", () => {
 });
 
 // ==========================================
-// MASTER PEJABAT & STAF BERJENJANG (ESELON II BARU / TERPILIH DI PALING ATAS)
+// MASTER PEJABAT & STAF BERJENJANG
 // ==========================================
 function renderStafBlockHtml(stafList = [], scopeType, e1Idx, e2Idx, bagIdx = -1, subIdx = -1) {
   const rowsHtml = (stafList || []).map((staf, sIdx) => `
