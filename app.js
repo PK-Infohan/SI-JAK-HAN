@@ -3,7 +3,7 @@ const DB_PEJABAT_STORAGE_KEY = "db_pejabat_pk_kemhan_v2";
 const USERS_STORAGE_KEY = "users_pk_kemhan_v1";
 const SESSION_STORAGE_KEY = "session_pk_kemhan_v1";
 const GAS_URL_STORAGE_KEY = "arsip_pk_gas_url_v1";
-const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbyahXm1ReHGftMKGyqhZINbQffpIL5_jMRmLk573h5OyIQuSt4cW5xVG0Mt7-PTEcYG/exec";
+const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbwPVMz7Mh4Nrt3iIipAtO1Z-Fjj-94SS9ry9-Mk8fEXyhQVsb0tAFNk-vg4-5V_CYS3/exec";
 const MASKED_PASS_PLACEHOLDER = "••••••••••••";
 
 // ==========================================
@@ -398,10 +398,11 @@ document.getElementById("btnKirimKodeEmail").addEventListener("click", async () 
       return;
     }
 
-    kembaliKeHalamanLogin(
-      unameInput,
-      `Kode OTP telah dikirim ke email ${json.maskedEmail || "akun terdaftar"}. Silakan cek email dan login kembali setelah reset password.`
+    showResetFeedback(
+      `Kode OTP telah dikirim ke email ${json.maskedEmail || "akun terdaftar"}. Masukkan kode OTP dan password baru di bawah ini.`,
+      false
     );
+    document.getElementById("resetRecoveryCode").focus();
   } catch (err) {
     showResetFeedback("Gagal menghubungi server email: " + err.message, true);
   } finally {
