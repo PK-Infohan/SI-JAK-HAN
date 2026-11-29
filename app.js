@@ -395,15 +395,19 @@ document.getElementById("btnKirimKodeEmail").addEventListener("click", async () 
         payload: { username: unameInput }
       })
     });
-   const json = await res.json();
+    const json = await res.json();
     if (json.status !== "ok") {
-      showResetFeedback(json.message || "Gagal mengirim kode ke email.", true);
+      showResetFeedback(json.message || "Username tidak terdaftar.", true);
       return;
     }
 
-    const emailMask = json.maskedEmail || "XXXXXX";
+    if (!json.maskedEmail) {
+      showResetFeedback("Username tidak terdaftar.", true);
+      return;
+    }
+
     showResetFeedback(
-      `Kode OTP dikirim ke email : ${emailMask}. Masukkan kode OTP dan password baru di bawah ini.`,
+      `Kode OTP dikirim ke email : ${json.maskedEmail}. Masukkan kode OTP dan password baru di bawah ini.`,
       false
     );
     document.getElementById("resetRecoveryCode").focus();
