@@ -418,7 +418,7 @@ th { background: #e2e8f0; text-align: left; }
   line-height: 1.38;
 }
 
-/* Blok Kanan Atas Lampiran (Justify & menyesuaikan unit Eselon II) */
+/* Blok Kanan Atas Lampiran: Justify & menyesuaikan nama Eselon II */
 .lampiran-kanan-wrap {
   display: flex;
   justify-content: flex-end;
@@ -426,7 +426,8 @@ th { background: #e2e8f0; text-align: left; }
   margin-bottom: 22px;
 }
 .lampiran-kanan-atas {
-  min-width: 245px;
+  display: inline-block;
+  min-width: 240px;
   max-width: 360px;
   width: auto;
   text-align: justify;
