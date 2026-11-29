@@ -1367,9 +1367,9 @@ function renderRekapPejabatTable() {
   const activeE2 = getActiveEselon2Object();
   const unitLabel = String(activeE2?.namaUnit || "").trim() || "Biro Infohan Setjen Kemhan";
 
-  const exportArea = document.getElementById("jabatanExportArea");
+  const exportArea = document.getElementById("jabatanExportArea") || tbody.closest(".box, section") || tbody.parentElement?.parentElement;
   if (exportArea) {
-    const heading = exportArea.querySelector("h3, h4");
+    const heading = exportArea.querySelector("h2, h3, h4, strong");
     if (heading && !heading.dataset.baseTitle) {
       heading.dataset.baseTitle = heading.textContent.trim();
     }
@@ -1410,25 +1410,32 @@ function renderDaftarNominatifTable() {
     headingEl.textContent = titleText;
   }
 
-  const nomContainer = tbody.closest(".box, section, div") || document;
-  const subHeading = nomContainer.querySelector("h3, h4");
-  if (subHeading && subHeading.id !== "judulDaftarNominatifEselon2") {
-    subHeading.textContent = titleText;
-  }
+  const tableEl = tbody.closest("table");
+  const nomCard = tableEl?.parentElement?.parentElement || document.getElementById("masterSection") || document;
 
-  const kopCandidates = [...nomContainer.querySelectorAll("div, p, h2, h3, h4, caption, thead th")].filter(el => {
-    if (el.contains(tbody) || el.tagName === "TABLE") return false;
-    const txt = String(el.textContent || "").trim().toUpperCase();
-    return txt.includes("DAFTAR NOMINATIF") && (txt.includes("PEJABAT DAN STAF") || txt.includes("BIRO INFORMASI PERTAHANAN") || txt.includes("SETJEN KEMHAN"));
+  [...nomCard.querySelectorAll("h2, h3, h4, strong")].forEach(el => {
+    if (tableEl && tableEl.contains(el)) return;
+    const txt = String(el.textContent || "").trim();
+    if (/^Daftar Nominatif\b/i.test(txt)) {
+      el.textContent = titleText;
+    }
   });
 
-  if (kopCandidates.length) {
-    const outerKop = kopCandidates.find(el => {
-      const htmlUpper = String(el.innerHTML || "").toUpperCase();
-      return htmlUpper.includes("DAFTAR NOMINATIF") && (htmlUpper.includes("<BR") || htmlUpper.includes("BIRO INFORMASI PERTAHANAN") || htmlUpper.includes("PEJABAT DAN STAF"));
-    }) || kopCandidates[0];
+  const allBlocks = [...nomCard.querySelectorAll("div, p, h2, h3, h4, caption")].filter(el => {
+    if (!tableEl || el.contains(tableEl) || tableEl.contains(el)) return false;
+    const txt = String(el.textContent || "").trim().toUpperCase();
+    return txt.includes("DAFTAR NOMINATIF") && (
+      txt.includes("PEJABAT DAN STAF") ||
+      txt.includes("BIRO INFORMASI PERTAHANAN") ||
+      txt.includes("SETJEN KEMHAN") ||
+      el.dataset.isNominatifKop === "1"
+    );
+  });
 
-    outerKop.innerHTML = kopTabelText;
+  if (allBlocks.length) {
+    const targetKop = allBlocks[allBlocks.length - 1];
+    targetKop.dataset.isNominatifKop = "1";
+    targetKop.textContent = kopTabelText;
   }
 
   const rows = collectNominatifRowsForEselon2(activeE2);
