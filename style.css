@@ -508,6 +508,19 @@ th { background: #e2e8f0; text-align: left; }
   word-wrap: break-word;
   overflow-wrap: break-word;
 }
+/* Tabel Lampiran II (Landscape 9 Kolom Rapi) */
+.lampiran3-table {
+  table-layout: fixed;
+  width: 100%;
+}
+.lampiran3-table th,
+.lampiran3-table td {
+  font-size: 9pt;
+  line-height: 1.34;
+  padding: 5px 6px;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
 .lampiran3-table td.l3-center {
   text-align: center !important;
 }
@@ -515,8 +528,8 @@ th { background: #e2e8f0; text-align: left; }
   text-align: justify !important;
 }
 .lampiran3-table td.l3-item {
-  padding-left: 18px !important;
-  text-indent: -12px !important;
+  padding-left: 16px !important;
+  text-indent: -11px !important;
   text-align: justify !important;
 }
 .lampiran3-table tr.kol-nomor-bar th {
