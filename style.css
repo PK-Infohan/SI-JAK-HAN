@@ -503,23 +503,11 @@ th { background: #e2e8f0; text-align: left; }
 .lampiran3-table th,
 .lampiran3-table td {
   font-size: 9pt;
-  line-height: 1.32;
-  padding: 4px 5px;
-  word-wrap: break-word;
-  overflow-wrap: break-word;
-}
-/* Tabel Lampiran II (Landscape 9 Kolom Rapi) */
-.lampiran3-table {
-  table-layout: fixed;
-  width: 100%;
-}
-.lampiran3-table th,
-.lampiran3-table td {
-  font-size: 9pt;
   line-height: 1.34;
   padding: 5px 6px;
   word-wrap: break-word;
   overflow-wrap: break-word;
+  vertical-align: top;
 }
 .lampiran3-table td.l3-center {
   text-align: center !important;
@@ -528,8 +516,7 @@ th { background: #e2e8f0; text-align: left; }
   text-align: justify !important;
 }
 .lampiran3-table td.l3-item {
-  padding-left: 14px !important;
-  text-indent: -10px !important;
+  padding: 5px 6px !important;
   text-align: justify !important;
 }
 .lampiran3-table tr.kol-nomor-bar th {
@@ -540,23 +527,28 @@ th { background: #e2e8f0; text-align: left; }
   background: transparent;
 }
 
-.ind-inline-wrap {
+.l3-line {
   display: flex;
   align-items: flex-start;
-  justify-content: flex-start;
-  gap: 5px;
+  gap: 4px;
   text-align: justify;
 }
-.ind-inline-num {
-  min-width: 16px;
+.l3-line + .l3-line {
+  margin-top: 4px;
+}
+.l3-no {
+  width: 14px;
+  min-width: 14px;
   flex-shrink: 0;
   text-align: left;
+  line-height: 1.34;
 }
-.ind-inline-text {
+.l3-text {
   flex: 1;
+  min-width: 0;
   text-align: justify;
+  line-height: 1.34;
 }
-
 /* Bagian Kegiatan dan Anggaran */
 .kegiatan-anggaran-box {
   margin-top: 12px;
