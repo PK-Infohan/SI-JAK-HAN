@@ -789,3 +789,84 @@ body.printing-nominatif-only #daftarNominatifSection {
   margin: 0 !important;
   background: #fff !important;
 }
+/* ==========================================
+   PERBAIKAN FINAL: HEADER TABEL & CETAK HALAMAN 3
+   ========================================== */
+.lampiran-table thead th,
+.lampiran3-table thead th {
+  text-align: center !important;
+  vertical-align: middle !important;
+}
+
+.lampiran-table td.col-ind {
+  text-align: justify !important;
+}
+
+.ind-inline-wrap {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 5px !important;
+  text-align: justify !important;
+}
+
+.ind-inline-num {
+  flex: 0 0 18px !important;
+  width: 18px !important;
+  text-align: left !important;
+  line-height: 1.32 !important;
+}
+
+.ind-inline-text {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  text-align: justify !important;
+  text-align-last: left !important;
+  line-height: 1.32 !important;
+}
+
+@media print {
+  #lembaran3.lembaran-landscape .judul-pk {
+    margin: 6px 0 8px !important;
+    font-size: 11pt !important;
+    line-height: 1.25 !important;
+  }
+
+  #lembaran3.lembaran-landscape .lampiran3-table th,
+  #lembaran3.lembaran-landscape .lampiran3-table td {
+    font-size: 8.2pt !important;
+    line-height: 1.22 !important;
+    padding: 3px 4px !important;
+  }
+
+  #lembaran3.lembaran-landscape .l3-line,
+  #lembaran3.lembaran-landscape .l3-no,
+  #lembaran3.lembaran-landscape .l3-text {
+    line-height: 1.22 !important;
+  }
+
+  #lembaran3.lembaran-landscape .l3-line + .l3-line {
+    margin-top: 2px !important;
+  }
+
+  #lembaran3.lembaran-landscape .ttd-row {
+    margin-top: 10px !important;
+    gap: 16px !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  #lembaran3.lembaran-landscape .ttd-bottom {
+    padding-top: 4px !important;
+  }
+
+  #lembaran3.lembaran-landscape .ttd-space {
+    height: 44px !important;
+  }
+
+  #lembaran3.lembaran-landscape .ttd-jabatan,
+  #lembaran3.lembaran-landscape .ttd-nama,
+  #lembaran3.lembaran-landscape .ttd-pangkat {
+    font-size: 10.5pt !important;
+    line-height: 1.25 !important;
+  }
+}
