@@ -1441,21 +1441,21 @@ function renderPerjanjianKinerja(data) {
     || "-"
   ).trim();
 
-  const totalL3Rows = lampiran3Entries.length;
+const totalL3Rows = lampiran3Entries.length;
   const lampiran3RowsHtml = lampiran3Entries.map((row, idx) => `
     <tr>
-      ${idx === 0 ? `<td rowspan="${totalL3Rows}" style="text-align:center;">1.</td>` : ""}
-      ${idx === 0 ? `<td rowspan="${totalL3Rows}">${namaKegiatanTunggalL3}</td>` : ""}
-      <td>${row.indSeq}. ${row.sasaranTeks}</td>
-      <td>${row.indSeq}. ${row.indTeks}</td>
-      <td>${row.markerOut} ${row.cleanOut}</td>
-      <td style="text-align:center;">${row.jmlTampil}</td>
-      <td style="text-align:center;">${row.persenTampil}</td>
-      <td style="text-align:center;">${row.satuanTampil}</td>
-      <td class="col-rp" style="white-space:nowrap;">${row.anggaranRp}</td>
+      ${idx === 0 ? `<td rowspan="${totalL3Rows}" class="l3-center">1.</td>` : ""}
+      ${idx === 0 ? `<td rowspan="${totalL3Rows}" class="l3-justify">${namaKegiatanTunggalL3}</td>` : ""}
+      <td class="l3-item">${row.indSeq}. ${row.sasaranTeks}</td>
+      <td class="l3-item">${row.indSeq}. ${row.indTeks}</td>
+      <td class="l3-item">${row.markerOut} ${row.cleanOut}</td>
+      <td class="l3-center">${row.jmlTampil}</td>
+      <td class="l3-center">${row.persenTampil}</td>
+      <td class="l3-center">${row.satuanTampil}</td>
+      <td class="col-rp l3-justify" style="white-space:nowrap;">${row.anggaranRp}</td>
     </tr>
   `).join("");
-
+  
   const lembaran3Html = `
     <div id="lembaran3" class="lembaran lembaran-landscape">
       ${lampiran2KananHtml}
