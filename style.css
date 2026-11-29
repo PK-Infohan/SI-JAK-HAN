@@ -460,6 +460,7 @@ th { background: #e2e8f0; text-align: left; }
   padding: 2px 0;
   font-size: 12pt;
   vertical-align: top;
+  text-align: justify;
 }
 
 /* Tabel Lampiran 4 Kolom */
@@ -494,45 +495,36 @@ th { background: #e2e8f0; text-align: left; }
   padding-bottom: 2px;
 }
 
-/* Tabel Lampiran II (Landscape 9 Kolom + Sub-Tabel Nomor Rapi) */
+/* Tabel Lampiran II (Landscape 9 Kolom Rapi) */
+.lampiran3-table {
+  table-layout: fixed;
+  width: 100%;
+}
 .lampiran3-table th,
 .lampiran3-table td {
-  font-size: 9.5pt;
-  line-height: 1.3;
-  padding: 4px 6px;
+  font-size: 9pt;
+  line-height: 1.32;
+  padding: 4px 5px;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+.lampiran3-table td.l3-center {
+  text-align: center !important;
+}
+.lampiran3-table td.l3-justify {
+  text-align: justify !important;
+}
+.lampiran3-table td.l3-item {
+  padding-left: 18px !important;
+  text-indent: -12px !important;
+  text-align: justify !important;
 }
 .lampiran3-table tr.kol-nomor-bar th {
   font-weight: 400;
   font-size: 8.5pt;
   padding: 2px 4px;
+  text-align: center !important;
   background: transparent;
-}
-.lampiran3-table td.col-sub-wrap {
-  padding: 0 !important;
-}
-.sub-no-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-.sub-no-table td {
-  border: none !important;
-  padding: 4px 6px !important;
-  vertical-align: top !important;
-  font-size: 9.5pt;
-  line-height: 1.3;
-}
-.sub-no-table tr + tr td {
-  border-top: 1px solid #cbd5e1 !important;
-}
-.sub-no-table td.col-sub-no {
-  width: 22px;
-  min-width: 22px;
-  text-align: center;
-  padding-right: 2px !important;
-}
-.sub-no-table td.col-sub-teks {
-  text-align: justify;
-  padding-left: 2px !important;
 }
 
 .ind-inline-wrap {
@@ -650,6 +642,11 @@ th { background: #e2e8f0; text-align: left; }
   margin: 8mm;
 }
 
+@page lampiran_landscape_page {
+  size: A4 landscape;
+  margin: 8mm;
+}
+
 @media print {
   .no-print { display: none !important; }
   body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -675,13 +672,17 @@ th { background: #e2e8f0; text-align: left; }
     padding-left: 24mm;
     padding-right: 24mm;
   }
-  #lembaran2 { page-break-before: always; break-before: page; }
-  #lembaran3 {
+  #lembaran2 {
     page-break-before: always;
     break-before: page;
-    width: 277mm;
-    min-height: auto;
-    padding: 6mm 8mm;
+  }
+  #lembaran3.lembaran-landscape {
+    page: lampiran_landscape_page;
+    page-break-before: always;
+    break-before: page;
+    width: 281mm !important;
+    min-height: auto !important;
+    padding: 6mm 8mm !important;
   }
 }
 
