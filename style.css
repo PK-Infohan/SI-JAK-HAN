@@ -1,37 +1,784 @@
-/* ==========================================
-   HEADER TABEL PUTIH & GARIS TABEL HITAM SOLID
-   ========================================== */
-.dokumen-wrapper .lampiran-table,
-.dokumen-wrapper .lampiran-table th,
-.dokumen-wrapper .lampiran-table td,
-.dokumen-wrapper .lampiran3-table,
-.dokumen-wrapper .lampiran3-table th,
-.dokumen-wrapper .lampiran3-table td,
-.nominatif-table,
-.nominatif-table th,
-.nominatif-table td {
-  border: 1px solid #000000 !important;
+* { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+body { margin: 0; background: #f1f5f9; color: #0f172a; font-size: 13px; }
+.hidden { display: none !important; }
+
+/* Halaman Login */
+.login-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: linear-gradient(135deg, #4a0d0d 0%, #6b1515 100%);
+}
+.login-card {
+  background: #fff;
+  width: 100%;
+  max-width: 410px;
+  border-radius: 12px;
+  padding: 28px 26px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+}
+.login-head { text-align: center; margin-bottom: 18px; }
+.login-logo { width: 80px; height: 80px; object-fit: contain; margin-bottom: 8px; }
+.login-head h1 { margin: 0; font-size: 17px; color: #6b1515; }
+.login-head p { margin: 4px 0 0; font-size: 12px; color: #475569; }
+.login-error {
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  margin: 10px 0 0;
+}
+.reset-box {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #cbd5e1;
+}
+.reset-box h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  color: #6b1515;
+}
+.reset-feedback {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.reset-feedback.error {
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}
+.reset-feedback.success {
+  color: #166534;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
 }
 
-.dokumen-wrapper .lampiran-table thead th,
-.dokumen-wrapper .lampiran3-table thead th,
+/* Topbar & Layout Utama */
+.topbar {
+  background: #6b1515;
+  color: #fff;
+  padding: 14px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.topbar h1 { margin: 0; font-size: 18px; }
+.topbar p { margin: 2px 0 0; font-size: 12px; opacity: 0.92; }
+.top-actions, .toolbar-right { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+.container { max-width: 1260px; margin: 22px auto; padding: 0 16px; }
+
+.card {
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 22px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.section-head h2 { margin: 0; font-size: 15px; }
+.muted { color: #64748b; font-size: 12px; margin: 3px 0 0; }
+.mt-20 { margin-top: 20px; }
+
+.grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 10px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; margin-bottom: 14px; }
+
+.box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; background: #f8fafc; }
+.box legend { font-weight: 700; padding: 0 6px; color: #6b1515; font-size: 12px; }
+
+label { display: block; font-size: 12px; font-weight: 600; margin: 8px 0 4px; color: #334155; }
+input, select, textarea {
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid #94a3b8;
+  border-radius: 6px;
+  font-size: 12px;
+  background: #fff;
+}
+textarea { resize: vertical; min-height: 46px; }
+
+.sasaran-card {
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
+  padding: 14px;
+  margin-bottom: 14px;
+  background: #f8fafc;
+}
+.sasaran-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.sasaran-title { font-weight: 700; color: #6b1515; font-size: 13px; }
+
+/* Hirarki Master Pejabat & Staf */
+.tree-eselon1 {
+  border: 2px solid #6b1515;
+  border-radius: 8px;
+  padding: 14px;
+  background: #fff8f8;
+  margin-bottom: 18px;
+}
+.tree-eselon2 {
+  border: 1.5px solid #334155;
+  border-radius: 8px;
+  padding: 14px;
+  background: #f8fafc;
+  margin-top: 12px;
+}
+.tree-bagian {
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
+  padding: 12px;
+  background: #fff;
+  margin-top: 12px;
+}
+.staf-box {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed #94a3b8;
+}
+.tree-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  background: #6b1515;
+  color: #fff;
+}
+.tree-badge.e2 { background: #1e293b; }
+.tree-badge.bag { background: #0f766e; }
+
+.gas-bar { display: flex; gap: 8px; margin-top: 10px; }
+.table-wrap { overflow-x: auto; margin-top: 10px; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th, td { border: 1px solid #cbd5e1; padding: 6px 8px; vertical-align: top; }
+th { background: #e2e8f0; text-align: left; }
+
+.form-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+.toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
+
+.btn { padding: 8px 14px; border-radius: 6px; border: 1px solid transparent; font-weight: 600; font-size: 12px; cursor: pointer; }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.btn-primary { background: #6b1515; color: #fff; }
+.btn-secondary { background: #1e293b; color: #fff; }
+.btn-outline { background: #fff; border-color: #94a3b8; color: #0f172a; }
+.btn-danger { background: #b91c1c; color: #fff; }
+.btn-light { background: #f8fafc; color: #6b1515; }
+.btn-outline-light { background: transparent; border-color: #fff; color: #fff; }
+
+/* ==========================================
+   DAFTAR NOMINATIF PEJABAT & STAF
+   ========================================== */
+.nominatif-sheet {
+  background: #fff;
+  padding: 8px 4px;
+}
+.nominatif-judul {
+  text-align: center;
+  font-weight: 700;
+  font-size: 12pt;
+  line-height: 1.38;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  color: #000;
+}
+.nominatif-table th,
+.nominatif-table td {
+  font-size: 10.5pt;
+  line-height: 1.32;
+  color: #000;
+  border: 1px solid #000000 !important;
+}
 .nominatif-table thead th {
   background: #ffffff !important;
   background-color: #ffffff !important;
   color: #000000 !important;
+  font-weight: 700;
+  text-align: center !important;
 }
 
-/* Jaga garis pemisah antar-indikator dalam 1 sasaran tetap menyatu rapi */
-.dokumen-wrapper .lampiran-table tr.ind-sub-row td.col-ind,
-.dokumen-wrapper .lampiran-table tr.ind-sub-row td.col-tgt {
-  border-top: none !important;
+/* ==========================================
+   LEMBAR DOKUMEN RESMI (PORTRAIT & LANDSCAPE A4)
+   ========================================== */
+.dokumen-wrapper {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  overflow-x: auto;
 }
-.dokumen-wrapper .lampiran-table tr.ind-has-next td.col-ind,
-.dokumen-wrapper .lampiran-table tr.ind-has-next td.col-tgt {
+
+.dokumen-wrapper,
+.dokumen-wrapper * {
+  font-family: Arial, Helvetica, sans-serif !important;
+  color: #000;
+}
+
+.lembaran {
+  width: 210mm;
+  min-height: 297mm;
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  padding: 12mm 14mm;
+  line-height: 1.38;
+  font-size: 12pt;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+/* Lembar Lampiran II (Orientasi Landscape) */
+.lembaran-landscape {
+  width: 297mm;
+  min-height: 210mm;
+  padding: 10mm 14mm;
+}
+
+/* ==========================================
+   COVER PK MODERN (AKSEN MARUN & EMAS - TERPISAH)
+   ========================================== */
+.cover-modern {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+  padding: 18mm 20mm !important;
+  border: 2px solid #6b1515 !important;
+  outline: 2px solid #c59b27;
+  outline-offset: -6mm;
+  background: #fff;
+}
+.cover-top-strip,
+.cover-bottom-strip {
+  width: 100%;
+  height: 5px;
+  background: linear-gradient(90deg, #c59b27 0%, #6b1515 20%, #6b1515 80%, #c59b27 100%);
+  border-radius: 2px;
+}
+.cover-header-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4mm;
+}
+.cover-logo {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+}
+.cover-instansi-tag {
+  font-size: 9.5pt;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  color: #6b1515 !important;
+  padding: 3px 12px;
+  border-top: 1px solid #c59b27;
+  border-bottom: 1px solid #c59b27;
+}
+.cover-center-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  max-width: 155mm;
+}
+.cover-judul-utama {
+  font-size: 18pt;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: #6b1515 !important;
+  line-height: 1.25;
+}
+.cover-emas-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin: 4px 0 6px;
+}
+.cover-emas-divider span {
+  flex: 1;
+  max-width: 62px;
+  height: 1.5px;
+  background: #c59b27;
+}
+.cover-emas-divider i {
+  font-style: normal;
+  font-size: 9pt;
+  color: #c59b27 !important;
+}
+.cover-subjudul,
+.cover-unit,
+.cover-setjen,
+.cover-tahun {
+  font-size: 12.5pt;
+  font-weight: 700;
+  line-height: 1.38;
+  text-transform: uppercase;
+  color: #000;
+}
+.cover-unit {
+  color: #6b1515 !important;
+  font-size: 13pt;
+}
+.cover-tahun {
+  margin-top: 4px;
+  color: #6b1515 !important;
+}
+.cover-ornamen-garis {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 58mm;
+}
+.cover-ornamen-garis .garis-emas {
+  width: 2px;
+  height: 78%;
+  background: #c59b27;
+  border-radius: 2px;
+}
+.cover-ornamen-garis .garis-marun {
+  width: 3.5px;
+  height: 100%;
+  background: #6b1515;
+  border-radius: 2px;
+}
+.cover-footer-modern {
+  font-size: 12pt;
+  font-weight: 700;
+  color: #000;
+  margin-bottom: 2mm;
+}
+
+/* Halaman 1: Margin Kiri & Kanan Seimbang Masing-Masing 3 (24mm kiri & 24mm kanan) */
+#lembaran1 {
+  padding-top: 12mm;
+  padding-bottom: 12mm;
+  padding-left: 24mm;
+  padding-right: 24mm;
+}
+
+/* Kop Surat: Logo & Teks 1 Tingkat Lebih Besar dari Pernyataan PK (14pt) */
+.kop-resmi {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 6px;
+}
+.kop-logo {
+  width: 86px;
+  height: 86px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.kop-teks {
+  text-align: center;
+}
+.kop-teks p {
+  margin: 1px 0;
+  font-weight: 700;
+  font-size: 14pt;
+  letter-spacing: 0.2px;
+  text-transform: uppercase;
+  line-height: 1.28;
+}
+
+/* Judul Pernyataan PK: 12pt */
+.judul-pk {
+  text-align: center;
+  font-weight: 700;
+  font-size: 12pt;
+  margin: 18px 0 14px;
+  text-transform: uppercase;
+  line-height: 1.38;
+}
+
+/* Blok Kanan Atas Lampiran: Justify & menyesuaikan nama Eselon II */
+.lampiran-kanan-wrap {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -4mm;
+  margin-bottom: 22px;
+}
+.lampiran-kanan-atas {
+  display: inline-block;
+  min-width: 240px;
+  max-width: 360px;
+  width: auto;
+  text-align: justify;
+  text-align-last: justify;
+  font-size: 10.5pt;
+  line-height: 1.35;
+}
+
+/* Isi Dokumen Halaman 1 */
+.doc-body-block {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+.paragraf {
+  font-size: 12pt;
+  margin: 8px 0;
+  padding: 0;
+  text-align: justify;
+  text-indent: 0;
+}
+
+.identitas-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 6px 0 4px;
+}
+.identitas-table td {
+  border: none;
+  padding: 2px 0;
+  font-size: 12pt;
+  vertical-align: top;
+  text-align: justify;
+}
+
+/* Tabel Lampiran 4 Kolom (Halaman 2) */
+.lampiran-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+  border: 1px solid #000000 !important;
+}
+.lampiran-table th,
+.lampiran-table td {
+  border: 1px solid #000000 !important;
+  padding: 5px 7px;
+  font-size: 10.5pt;
+  line-height: 1.32;
+  vertical-align: top;
+  text-align: justify;
+}
+.lampiran-table thead th {
+  font-weight: 700;
+  text-align: center !important;
+  vertical-align: middle !important;
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+.lampiran-table td.col-ind {
+  text-align: justify !important;
+}
+.ind-inline-wrap {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 5px !important;
+  text-align: justify !important;
+}
+.ind-inline-num {
+  flex: 0 0 18px !important;
+  width: 18px !important;
+  text-align: left !important;
+  line-height: 1.32 !important;
+}
+.ind-inline-text {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  text-align: justify !important;
+  text-align-last: left !important;
+  line-height: 1.32 !important;
+}
+.lampiran-table tr.ind-sub-row td.col-ind,
+.lampiran-table tr.ind-sub-row td.col-tgt {
+  border-top: none !important;
+  padding-top: 2px;
+}
+.lampiran-table tr.ind-has-next td.col-ind,
+.lampiran-table tr.ind-has-next td.col-tgt {
   border-bottom: none !important;
+  padding-bottom: 2px;
+}
+
+/* Tabel Lampiran II (Landscape 9 Kolom Rapi - Halaman 3) */
+.lampiran3-table {
+  table-layout: fixed;
+  width: 100%;
+  border: 1px solid #000000 !important;
+}
+.lampiran3-table thead th {
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: normal;
+  text-align: center !important;
+  vertical-align: middle !important;
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+.lampiran3-table th,
+.lampiran3-table td {
+  border: 1px solid #000000 !important;
+  font-size: 9pt;
+  line-height: 1.34;
+  padding: 5px 6px;
+  vertical-align: top;
+}
+.lampiran3-table td {
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+.lampiran3-table td.l3-center {
+  text-align: center !important;
+}
+.lampiran3-table td.l3-justify {
+  text-align: justify !important;
+}
+.lampiran3-table td.l3-item {
+  padding: 5px 6px !important;
+  text-align: justify !important;
+}
+.lampiran3-table tr.kol-nomor-bar th {
+  font-weight: 400;
+  font-size: 8.5pt;
+  padding: 2px 4px;
+  text-align: center !important;
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+}
+
+.l3-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  text-align: justify;
+}
+.l3-line + .l3-line {
+  margin-top: 4px;
+}
+.l3-no {
+  width: 14px;
+  min-width: 14px;
+  flex-shrink: 0;
+  text-align: left;
+  line-height: 1.34;
+}
+.l3-text {
+  flex: 1;
+  min-width: 0;
+  text-align: justify;
+  line-height: 1.34;
+}
+
+/* Bagian Kegiatan dan Anggaran (Tanpa Garis Kotak) */
+.kegiatan-anggaran-box {
+  margin-top: 12px;
+  font-size: 11.5pt;
+  line-height: 1.36;
+}
+.kegiatan-anggaran-title {
+  margin-bottom: 3px;
+}
+.kegiatan-anggaran-ringkasan {
+  margin: 0 0 6px;
+  text-align: justify;
+}
+.rincian-keg-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 3px;
+}
+.rincian-keg-table th,
+.rincian-keg-table td {
+  border: none !important;
+  padding: 2.5px 6px;
+  font-size: 11.5pt;
+  vertical-align: top;
+}
+.rincian-keg-table td.col-keg {
+  text-align: justify;
+}
+.rincian-keg-table th {
+  font-weight: 600;
+  text-align: left;
+  background: transparent !important;
+}
+.rincian-keg-table th.col-rp,
+.rincian-keg-table td.col-rp {
+  text-align: left;
+  white-space: nowrap;
+  width: 175px;
+}
+
+/* Blok Tanda Tangan: Center, Jarak Paragraf Terakhir Lega & Nama Sejajar */
+.doc-body-block .paragraf:last-child {
+  margin-bottom: 34px !important;
+}
+.ttd-row {
+  display: flex !important;
+  align-items: stretch !important;
+  justify-content: space-between !important;
+  gap: 24px !important;
+  margin-top: 28px !important;
+  text-align: center !important;
+}
+
+.ttd-col {
+  flex: 1 1 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  text-align: center !important;
+}
+.ttd-top,
+.ttd-bottom,
+.ttd-tanggal,
+.ttd-jabatan,
+.ttd-nama,
+.ttd-pangkat {
+  width: 100%;
+  text-align: center !important;
+}
+.ttd-bottom {
+  margin-top: auto !important;
+  padding-top: 12px !important;
+}
+.ttd-tanggal {
+  margin-bottom: 4px;
+  min-height: 18px;
+}
+.ttd-jabatan {
+  line-height: 1.35;
+  min-height: 42px;
+}
+.ttd-space {
+  height: 76px;
+}
+.ttd-nama {
+  font-weight: 700;
+  text-decoration: underline;
+  line-height: 1.35;
+}
+.ttd-pangkat {
+  line-height: 1.35;
+  min-height: 18px;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 8mm;
+}
+
+@page lampiran_landscape_page {
+  size: A4 landscape;
+  margin: 8mm;
 }
 
 @media print {
+  .no-print { display: none !important; }
+  body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .container { margin: 0; padding: 0; max-width: 100%; }
+  .dokumen-wrapper { gap: 0; align-items: stretch; overflow: visible; }
+  .lembaran {
+    width: 100%;
+    min-height: auto;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 6mm 8mm;
+    margin: 0;
+  }
+  .cover-modern {
+    min-height: 279mm;
+    border: 2px solid #6b1515 !important;
+    outline: 2px solid #c59b27 !important;
+    outline-offset: -6mm !important;
+  }
+  #lembaran1 {
+    padding-top: 6mm;
+    padding-bottom: 6mm;
+    padding-left: 24mm;
+    padding-right: 24mm;
+  }
+  #lembaran2 {
+    page-break-before: always;
+    break-before: page;
+  }
+  #lembaran3.lembaran-landscape {
+    page: lampiran_landscape_page;
+    page-break-before: always;
+    break-before: page;
+    width: 281mm !important;
+    min-height: auto !important;
+    padding: 6mm 8mm !important;
+  }
+
+  #lembaran3.lembaran-landscape .judul-pk {
+    margin: 6px 0 8px !important;
+    font-size: 11pt !important;
+    line-height: 1.25 !important;
+  }
+
+  #lembaran3.lembaran-landscape .lampiran3-table th,
+  #lembaran3.lembaran-landscape .lampiran3-table td {
+    font-size: 8.2pt !important;
+    line-height: 1.22 !important;
+    padding: 3px 4px !important;
+  }
+
+  #lembaran3.lembaran-landscape .l3-line,
+  #lembaran3.lembaran-landscape .l3-no,
+  #lembaran3.lembaran-landscape .l3-text {
+    line-height: 1.22 !important;
+  }
+
+  #lembaran3.lembaran-landscape .l3-line + .l3-line {
+    margin-top: 2px !important;
+  }
+
+  #lembaran3.lembaran-landscape .ttd-row {
+    margin-top: 10px !important;
+    gap: 16px !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  #lembaran3.lembaran-landscape .ttd-bottom {
+    padding-top: 4px !important;
+  }
+
+  #lembaran3.lembaran-landscape .ttd-space {
+    height: 44px !important;
+  }
+
+  #lembaran3.lembaran-landscape .ttd-jabatan,
+  #lembaran3.lembaran-landscape .ttd-nama,
+  #lembaran3.lembaran-landscape .ttd-pangkat {
+    font-size: 10.5pt !important;
+    line-height: 1.25 !important;
+  }
+
   .dokumen-wrapper .lampiran-table,
   .dokumen-wrapper .lampiran-table th,
   .dokumen-wrapper .lampiran-table td,
@@ -59,4 +806,46 @@
   .dokumen-wrapper .lampiran-table tr.ind-has-next td.col-tgt {
     border-bottom: none !important;
   }
+}
+
+/* Mode cetak khusus saat menekan tombol "Cetak Cover Saja" */
+body.printing-cover-only .topbar,
+body.printing-cover-only #formSection,
+body.printing-cover-only #hasilSection,
+body.printing-cover-only #masterSection,
+body.printing-cover-only #arsipSection,
+body.printing-cover-only #usersSection,
+body.printing-cover-only #coverSection .card {
+  display: none !important;
+}
+body.printing-cover-only #coverSection {
+  display: block !important;
+}
+body.printing-cover-only .lembaran {
+  page-break-before: auto !important;
+  break-before: auto !important;
+}
+
+/* Mode cetak khusus saat menekan tombol "Cetak Daftar Nominatif" */
+body.printing-nominatif-only .topbar,
+body.printing-nominatif-only #formSection,
+body.printing-nominatif-only #coverSection,
+body.printing-nominatif-only #hasilSection,
+body.printing-nominatif-only #arsipSection,
+body.printing-nominatif-only #usersSection,
+body.printing-nominatif-only #masterSection .section-head,
+body.printing-nominatif-only #masterTreeContainer,
+body.printing-nominatif-only #masterSection .form-footer,
+body.printing-nominatif-only #rekapPejabatWrapper,
+body.printing-nominatif-only #daftarNominatifSection .section-head {
+  display: none !important;
+}
+body.printing-nominatif-only #masterSection,
+body.printing-nominatif-only #daftarNominatifSection {
+  display: block !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: #fff !important;
 }
