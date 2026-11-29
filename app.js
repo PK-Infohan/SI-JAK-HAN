@@ -1400,28 +1400,40 @@ function renderDaftarNominatifTable() {
   if (!tbody) return;
 
   const activeE2 = getActiveEselon2Object();
-  const titleText = getNominatifTitleText();
+  const unitName = String(activeE2?.namaUnit || "").trim() || "Biro Infohan Setjen Kemhan";
+  const unitNameUpper = unitName.toUpperCase();
+  const titleText = `Daftar Nominatif ${unitName}`;
+  const kopTabelText = `DAFTAR NOMINATIF ${unitNameUpper}`;
 
   const headingEl = document.getElementById("judulDaftarNominatifEselon2");
   if (headingEl) {
     headingEl.textContent = titleText;
-  } else if (tbody.closest("section, .box, div")) {
-    const parentBox = tbody.closest(".box") || tbody.closest("div");
-    const existingH3 = parentBox?.querySelector("h3.nominatif-e2-title");
-    if (existingH3) {
-      existingH3.textContent = titleText;
-    } else if (parentBox) {
-      const h3 = document.createElement("h3");
-      h3.className = "nominatif-e2-title";
-      h3.style.margin = "0 0 10px 0";
-      h3.textContent = titleText;
-      parentBox.prepend(h3);
-    }
+  }
+
+  const nomContainer = tbody.closest(".box, section, div") || document;
+  const subHeading = nomContainer.querySelector("h3, h4");
+  if (subHeading && subHeading.id !== "judulDaftarNominatifEselon2") {
+    subHeading.textContent = titleText;
+  }
+
+  const kopCandidates = [...nomContainer.querySelectorAll("div, p, h2, h3, h4, caption, thead th")].filter(el => {
+    if (el.contains(tbody) || el.tagName === "TABLE") return false;
+    const txt = String(el.textContent || "").trim().toUpperCase();
+    return txt.includes("DAFTAR NOMINATIF") && (txt.includes("PEJABAT DAN STAF") || txt.includes("BIRO INFORMASI PERTAHANAN") || txt.includes("SETJEN KEMHAN"));
+  });
+
+  if (kopCandidates.length) {
+    const outerKop = kopCandidates.find(el => {
+      const htmlUpper = String(el.innerHTML || "").toUpperCase();
+      return htmlUpper.includes("DAFTAR NOMINATIF") && (htmlUpper.includes("<BR") || htmlUpper.includes("BIRO INFORMASI PERTAHANAN") || htmlUpper.includes("PEJABAT DAN STAF"));
+    }) || kopCandidates[0];
+
+    outerKop.innerHTML = kopTabelText;
   }
 
   const rows = collectNominatifRowsForEselon2(activeE2);
   if (!rows.length) {
-    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;">Belum ada data nominatif untuk ${titleText}.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;">Belum ada data nominatif untuk ${escAttr(titleText)}.</td></tr>`;
     return;
   }
 
@@ -1593,7 +1605,6 @@ window.pilihEselon2Aktif = targetE2Idx => {
   if (!e2List.length || idx < 0 || idx >= e2List.length) return;
   syncDomToDbPejabat();
 
-  // Pindahkan Eselon II yang dipilih ke posisi paling atas agar penginputan tampil langsung di atas
   if (idx > 0) {
     const [picked] = e2List.splice(idx, 1);
     e2List.unshift(picked);
@@ -1628,7 +1639,6 @@ function renderMasterTree() {
 
   let html = "";
 
-  // Navigasi halaman per Unit Eselon I & pemisah tab Struktur vs Daftar Nominatif Eselon II
   html += `
     <div class="box" style="margin-bottom:14px;padding:12px 14px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;">
       <div class="section-head" style="gap:10px;flex-wrap:wrap;">
@@ -1656,7 +1666,6 @@ function renderMasterTree() {
     </div>
   `;
 
-  // Jika tab aktif adalah Daftar Nominatif terpisah per Eselon II
   if (masterSubTab === "nominatif") {
     const e2List = e1.eselon2List || [];
     const activeE2 = getActiveEselon2Object();
@@ -1751,12 +1760,11 @@ function renderMasterTree() {
     html += `<div style="margin-bottom:12px;"><strong>Unit Kerja Induk: ${e1.namaUnit}</strong></div>`;
   }
 
-  // Selector cepat Eselon II untuk memindahkan unit terpilih ke posisi paling atas
   if (visibleE2s.length > 1) {
     html += `
       <div class="box" style="margin-top:14px;padding:10px 12px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;">
         <div class="section-head" style="gap:8px;flex-wrap:wrap;">
-          <strong style="color:#7f1d1d;">Eselon II: ${escAttr(visibleE2s[0]?.e2?.namaUnit || "")}</strong>
+          <strong style="color:#7f1d1d;">Esslon II: ${escAttr(visibleE2s[0]?.e2?.namaUnit || "")}</strong>
           <div class="toolbar-right" style="gap:8px;align-items:center;">
             <label style="margin:0;font-size:12px;">Tampilkan Eselon II di Atas:</label>
             <select class="btn btn-outline btn-sm" style="padding:5px 8px;" onchange="pilihEselon2Aktif(this.value)">
@@ -1770,7 +1778,6 @@ function renderMasterTree() {
     `;
   }
 
-  // Susunan berjenjang Unit Eselon II di bawah Eselon I aktif (terbaru / terpilih di paling atas)
   html += `<div style="margin-top:14px;display:flex;flex-direction:column;gap:14px;">`;
 
   visibleE2s.forEach(({ e2, e2Idx }, orderIdx) => {
@@ -2019,7 +2026,6 @@ window.tambahEselon2 = e1Idx => {
   if (!targetE1) return;
   targetE1.eselon2List = targetE1.eselon2List || [];
 
-  // Letakkan Eselon II baru di paling atas agar langsung bisa diinput tanpa scroll ke bawah
   targetE1.eselon2List.unshift({
     id: "E2-" + Date.now(),
     namaUnit: "Biro / Pusat / Direktorat Baru",
