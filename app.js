@@ -875,10 +875,21 @@ function refreshSasaranNumbers() {
 // ==========================================
 // KEGIATAN DAN ANGGARAN (DI BAWAH TABEL LAMPIRAN)
 // ==========================================
-function addKegiatanAnggaranRow(item = { uraian: "", anggaran: "" }) {
+function addKegiatanAnggaranRow(item = {
+  uraian: "",
+  outputUraian: "",
+  targetJumlah: "",
+  targetPersen: "100%",
+  satuanVolume: "Laporan",
+  anggaran: ""
+}) {
   const tr = document.createElement("tr");
   tr.innerHTML = `
-    <td><input type="text" class="k-uraian" placeholder="Contoh: Pengelolaan Komunikasi dan Informasi Publik..." value="${escAttr(item.uraian || "")}" /></td>
+    <td><input type="text" class="k-uraian" placeholder="Kegiatan / Output Indikator Kinerja..." value="${escAttr(item.uraian || "")}" /></td>
+    <td><input type="text" class="k-output" placeholder="Output Indikator Kinerja Kegiatan (opsional, default = Kegiatan)..." value="${escAttr(item.outputUraian || "")}" /></td>
+    <td><input type="text" class="k-jumlah" placeholder="Jml" style="width:70px;" value="${escAttr(item.targetJumlah || "")}" /></td>
+    <td><input type="text" class="k-persen" placeholder="100%" style="width:70px;" value="${escAttr(item.targetPersen || "100%")}" /></td>
+    <td><input type="text" class="k-satuan" placeholder="Laporan" style="width:95px;" value="${escAttr(item.satuanVolume || "Laporan")}" /></td>
     <td><input type="number" class="k-anggaran" min="0" placeholder="0" value="${item.anggaran || ""}" /></td>
     <td style="text-align:center;"><button type="button" class="btn btn-outline btn-sm btn-del-keg">×</button></td>
   `;
