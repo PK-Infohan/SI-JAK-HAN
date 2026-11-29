@@ -463,7 +463,7 @@ th { background: #e2e8f0; text-align: left; }
   text-align: justify;
 }
 
-/* Tabel Lampiran 4 Kolom */
+/* Tabel Lampiran 4 Kolom (Halaman 2) */
 .lampiran-table {
   width: 100%;
   border-collapse: collapse;
@@ -484,6 +484,27 @@ th { background: #e2e8f0; text-align: left; }
   text-align: center;
   background: transparent;
 }
+.lampiran-table td.col-ind {
+  text-align: left !important;
+}
+.ind-inline-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  text-align: left;
+}
+.ind-inline-num {
+  flex: 0 0 18px;
+  width: 18px;
+  text-align: left;
+  line-height: 1.32;
+}
+.ind-inline-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+  line-height: 1.32;
+}
 .lampiran-table tr.ind-sub-row td.col-ind,
 .lampiran-table tr.ind-sub-row td.col-tgt {
   border-top: none;
@@ -495,19 +516,26 @@ th { background: #e2e8f0; text-align: left; }
   padding-bottom: 2px;
 }
 
-/* Tabel Lampiran II (Landscape 9 Kolom Rapi) */
+/* Tabel Lampiran II (Landscape 9 Kolom Rapi - Halaman 3) */
 .lampiran3-table {
   table-layout: fixed;
   width: 100%;
+}
+.lampiran3-table th {
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: normal;
 }
 .lampiran3-table th,
 .lampiran3-table td {
   font-size: 9pt;
   line-height: 1.34;
   padding: 5px 6px;
+  vertical-align: top;
+}
+.lampiran3-table td {
   word-wrap: break-word;
   overflow-wrap: break-word;
-  vertical-align: top;
 }
 .lampiran3-table td.l3-center {
   text-align: center !important;
@@ -549,6 +577,7 @@ th { background: #e2e8f0; text-align: left; }
   text-align: justify;
   line-height: 1.34;
 }
+
 /* Bagian Kegiatan dan Anggaran */
 .kegiatan-anggaran-box {
   margin-top: 12px;
