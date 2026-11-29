@@ -1386,13 +1386,12 @@ function renderPerjanjianKinerja(data) {
       </div>
     </div>
   `;
-
-  // ==========================================
+// ==========================================
   // LEMBAR KETIGA (LAMPIRAN II - LANDSCAPE)
   // - Nama Kegiatan 1x (rowspan seluruh baris)
   // - Sasaran Kegiatan 1x per sasaran (rowspan & nomor "-") jika Indikator > 1
-  // - Output Indikator Kinerja menyatu per Indikator dengan nomor "-" jika > 1
-  // - Target bersih tanpa "Target :"
+  // - Output Indikator Kinerja: "-" jika 1 item, "1.", "2.", dst. jika > 1 item
+  // - Huruf awal & baris di bawahnya sejajar lurus (.l3-line)
   // ==========================================
   const lampiran3RowsHtml = [];
   let indSeq = 0;
@@ -1408,25 +1407,32 @@ function renderPerjanjianKinerja(data) {
         ? indObj.outputList
         : [{ uraian: "-", targetJumlah: "-", targetPersen: "100%", satuanVolume: "Laporan", anggaran: 0 }];
 
+      const totalOut = outs.length;
+      const useNumbering = totalOut > 1;
+
       const outTeksGabung = outs
-        .map(o => `- ${String(o.uraian || "-").replace(/^\s*(?:\d+[\.\)]|-)\s*/, "").trim()}`)
-        .join("<br />");
+        .map((o, oIdx) => {
+          const marker = useNumbering ? `${oIdx + 1}.` : "-";
+          const cleanOut = String(o.uraian || "-").replace(/^\s*(?:\d+[\.\)]|-)\s*/, "").trim();
+          return `<div class="l3-line"><span class="l3-no">${marker}</span><span class="l3-text">${cleanOut}</span></div>`;
+        })
+        .join("");
 
       const jmlGabung = outs
-        .map(o => formatTargetBersih(o.targetJumlah) || "-")
-        .join("<br />");
+        .map(o => `<div class="l3-line"><span class="l3-text" style="text-align:center;">${formatTargetBersih(o.targetJumlah) || "-"}</span></div>`)
+        .join("");
 
       const persenGabung = outs
-        .map(o => formatPersenTeks(o.targetPersen) || "100%")
-        .join("<br />");
+        .map(o => `<div class="l3-line"><span class="l3-text" style="text-align:center;">${formatPersenTeks(o.targetPersen) || "100%"}</span></div>`)
+        .join("");
 
       const satuanGabung = outs
-        .map(o => o.satuanVolume || "Laporan")
-        .join("<br />");
+        .map(o => `<div class="l3-line"><span class="l3-text" style="text-align:center;">${o.satuanVolume || "Laporan"}</span></div>`)
+        .join("");
 
       const anggaranGabung = outs
-        .map(o => formatRpDash(o.anggaran))
-        .join("<br />");
+        .map(o => `<div class="l3-line"><span class="l3-text" style="white-space:nowrap;">${formatRpDash(o.anggaran)}</span></div>`)
+        .join("");
 
       return {
         indSeq,
@@ -1468,9 +1474,15 @@ function renderPerjanjianKinerja(data) {
         <tr>
           ${isFirstOverallRow ? `<td rowspan="${totalL3Rows}" class="l3-center">1.</td>` : ""}
           ${isFirstOverallRow ? `<td rowspan="${totalL3Rows}" class="l3-justify">${namaKegiatanTunggalL3}</td>` : ""}
-          ${idxInGrp === 0 ? `<td rowspan="${sasaranSpan}" class="l3-item">${sasaranMarker} ${grp.sasaranTeks}</td>` : ""}
-          <td class="l3-item">${entry.indSeq}. ${entry.indTeks}</td>
-          <td class="l3-justify">${entry.outTeksGabung}</td>
+          ${idxInGrp === 0 ? `
+            <td rowspan="${sasaranSpan}" class="l3-item">
+              <div class="l3-line"><span class="l3-no">${sasaranMarker}</span><span class="l3-text">${grp.sasaranTeks}</span></div>
+            </td>
+          ` : ""}
+          <td class="l3-item">
+            <div class="l3-line"><span class="l3-no">${entry.indSeq}.</span><span class="l3-text">${entry.indTeks}</span></div>
+          </td>
+          <td class="l3-item">${entry.outTeksGabung}</td>
           <td class="l3-center">${entry.jmlGabung}</td>
           <td class="l3-center">${entry.persenGabung}</td>
           <td class="l3-center">${entry.satuanGabung}</td>
@@ -1527,6 +1539,7 @@ function renderPerjanjianKinerja(data) {
       ${ttdBlokHtml}
     </div>
   `;
+
 
   dokumenPK.innerHTML = `
     <div id="lembaran1" class="lembaran">
