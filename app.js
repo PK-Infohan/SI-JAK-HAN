@@ -1113,22 +1113,29 @@ function renderPerjanjianKinerja(data) {
       </table>
     </div>
   `;
-
-  const ttdBlokHtml = `
-    <div class="ttd-row">
-      <div class="ttd-col">
-        <div class="ttd-tanggal">&nbsp;</div>
-        <div class="ttd-jabatan">Pihak Kedua<br />${p2TtdJabatan}</div>
-        <div class="ttd-space"></div>
-        <div class="ttd-nama">${data.pihakKedua.nama}</div>
-        <div class="ttd-pangkat">${data.pihakKedua.pangkat}</div>
+const ttdBlokHtml = `
+    <div class="ttd-row" style="display:flex;align-items:stretch;justify-content:space-between;gap:24px;">
+      <div class="ttd-col" style="flex:1;display:flex;flex-direction:column;">
+        <div class="ttd-top">
+          <div class="ttd-tanggal">&nbsp;</div>
+          <div class="ttd-jabatan">Pihak Kedua<br />${p2TtdJabatan}</div>
+        </div>
+        <div class="ttd-bottom" style="margin-top:auto;padding-top:16px;">
+          <div class="ttd-space"></div>
+          <div class="ttd-nama">${data.pihakKedua.nama}</div>
+          <div class="ttd-pangkat">${data.pihakKedua.pangkat}</div>
+        </div>
       </div>
-      <div class="ttd-col">
-        <div class="ttd-tanggal">${data.tempatTanggal}</div>
-        <div class="ttd-jabatan">Pihak Pertama<br />${p1TtdJabatan}</div>
-        <div class="ttd-space"></div>
-        <div class="ttd-nama">${data.pihakPertama.nama}</div>
-        <div class="ttd-pangkat">${data.pihakPertama.pangkat}</div>
+      <div class="ttd-col" style="flex:1;display:flex;flex-direction:column;">
+        <div class="ttd-top">
+          <div class="ttd-tanggal">${data.tempatTanggal}</div>
+          <div class="ttd-jabatan">Pihak Pertama<br />${p1TtdJabatan}</div>
+        </div>
+        <div class="ttd-bottom" style="margin-top:auto;padding-top:16px;">
+          <div class="ttd-space"></div>
+          <div class="ttd-nama">${data.pihakPertama.nama}</div>
+          <div class="ttd-pangkat">${data.pihakPertama.pangkat}</div>
+        </div>
       </div>
     </div>
   `;
