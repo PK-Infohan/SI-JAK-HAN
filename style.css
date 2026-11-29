@@ -665,3 +665,41 @@ body.printing-nominatif-only #daftarNominatifSection {
   margin: 0 !important;
   background: #fff !important;
 }
+* { box-sizing: border-box; }
+
+.dokumen-wrapper {
+  overflow-x: auto;
+}
+
+.lembaran-landscape {
+  width: 297mm;
+  min-height: 210mm;
+  padding: 10mm 14mm;
+}
+
+.lampiran3-table th,
+.lampiran3-table td {
+  font-size: 9.5pt;
+  line-height: 1.3;
+  padding: 4px 6px;
+}
+
+.lampiran3-table tr.kol-nomor-bar th {
+  font-weight: 400;
+  font-size: 8.5pt;
+  padding: 2px 4px;
+  background: transparent;
+}
+
+@media print {
+  .dokumen-wrapper {
+    overflow: visible;
+  }
+  #lembaran3 {
+    page-break-before: always;
+    break-before: page;
+    width: 277mm;
+    min-height: auto;
+    padding: 6mm 8mm;
+  }
+}
