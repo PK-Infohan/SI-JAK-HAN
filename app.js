@@ -456,13 +456,22 @@ document.getElementById("btnLogout").addEventListener("click", () => {
 });
 
 function initAppAfterLogin() {
+ function initAppAfterLogin() {
   if (!currentUser) return;
+
+  // Segarkan data currentUser dari usersList terbaru agar perubahan role langsung terbaca
+  const latestUser = usersList.find(
+    u => String(u.username || "").trim().toLowerCase() === String(currentUser.username || "").trim().toLowerCase()
+  );
+  if (latestUser) {
+    currentUser = latestUser;
+    sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(currentUser));
+  }
+
   loginSection.classList.add("hidden");
   appShell.classList.remove("hidden");
 
-  const isAdmin = currentUser.role === "admin";
-  const loc = !isAdmin ? findEselon2Location(currentUser.eselon2Id) : null;
-  const unitLabel = isAdmin ? "Semua Unit Kerja Kemhan" : (loc?.e2?.namaUnit || "Unit Kerja Terdaftar");
+  const isAdmin = normalizeRoleValue(currentUser.role) === "admin";
 
   document.getElementById("userBadgeInfo").textContent =
     `${currentUser.namaTampilan} (${isAdmin ? "Administrator" : "Admin Satker"}) • ${unitLabel}`;
