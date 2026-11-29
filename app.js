@@ -1442,20 +1442,100 @@ function renderPerjanjianKinerja(data) {
   ).trim();
 
 const totalL3Rows = lampiran3Entries.length;
-  const lampiran3RowsHtml = lampiran3Entries.map((row, idx) => `
-    <tr>
-      ${idx === 0 ? `<td rowspan="${totalL3Rows}" class="l3-center">1.</td>` : ""}
-      ${idx === 0 ? `<td rowspan="${totalL3Rows}" class="l3-justify">${namaKegiatanTunggalL3}</td>` : ""}
-      <td class="l3-item">${row.indSeq}. ${row.sasaranTeks}</td>
-      <td class="l3-item">${row.indSeq}. ${row.indTeks}</td>
-      <td class="l3-item">${row.markerOut} ${row.cleanOut}</td>
-      <td class="l3-center">${row.jmlTampil}</td>
-      <td class="l3-center">${row.persenTampil}</td>
-      <td class="l3-center">${row.satuanTampil}</td>
-      <td class="col-rp l3-justify" style="white-space:nowrap;">${row.anggaranRp}</td>
-    </tr>
-  `).join("");
-  
+ // ==========================================
+  // LEMBAR KETIGA (LAMPIRAN II - LANDSCAPE)
+  // - Nama Kegiatan 1x (rowspan seluruh baris)
+  // - Sasaran Kegiatan 1x per sasaran (rowspan & nomor "-") jika Indikator > 1
+  // - Output Indikator Kinerja menyatu per Indikator dengan nomor "-" jika > 1
+  // - Target bersih tanpa "Target :"
+  // ==========================================
+  const lampiran3RowsHtml = [];
+  let indSeq = 0;
+
+  const sasaranGroups = (data.sasaranList || []).map(sObj => {
+    const sasaranTeks = String(sObj.sasaran || "").replace(/^\s*\d+[\.\)]\s*/, "").trim() || "-";
+    const rawInds = Array.isArray(sObj.indikatorList) && sObj.indikatorList.length ? sObj.indikatorList : [{}];
+
+    const indEntries = rawInds.map(indObj => {
+      indSeq += 1;
+      const indTeks = String(indObj.indikator || "").replace(/^\s*(?:\d+[\.\)]|-)\s*/, "").trim() || "-";
+      const outs = Array.isArray(indObj.outputList) && indObj.outputList.length
+        ? indObj.outputList
+        : [{ uraian: "-", targetJumlah: "-", targetPersen: "100%", satuanVolume: "Laporan", anggaran: 0 }];
+
+      const outTeksGabung = outs
+        .map(o => `- ${String(o.uraian || "-").replace(/^\s*(?:\d+[\.\)]|-)\s*/, "").trim()}`)
+        .join("<br />");
+
+      const jmlGabung = outs
+        .map(o => formatTargetBersih(o.targetJumlah) || "-")
+        .join("<br />");
+
+      const persenGabung = outs
+        .map(o => formatPersenTeks(o.targetPersen) || "100%")
+        .join("<br />");
+
+      const satuanGabung = outs
+        .map(o => o.satuanVolume || "Laporan")
+        .join("<br />");
+
+      const anggaranGabung = outs
+        .map(o => formatRpDash(o.anggaran))
+        .join("<br />");
+
+      return {
+        indSeq,
+        indTeks,
+        outTeksGabung,
+        jmlGabung,
+        persenGabung,
+        satuanGabung,
+        anggaranGabung
+      };
+    });
+
+    return {
+      sasaranTeks,
+      hasMultipleInd: indEntries.length > 1,
+      indEntries
+    };
+  });
+
+  const totalL3Rows = sasaranGroups.reduce((sum, g) => sum + g.indEntries.length, 0);
+  const namaKegiatanTunggalL3 = String(
+    (data.sasaranList || []).find(s => String(s.namaKegiatan || "").trim())?.namaKegiatan
+    || data.unitKegiatanLabel
+    || data.subbag
+    || data.bagian
+    || data.eselon2
+    || data.eselon1
+    || "-"
+  ).trim();
+
+  let isFirstOverallRow = true;
+
+  sasaranGroups.forEach(grp => {
+    const sasaranSpan = grp.indEntries.length;
+    const sasaranMarker = grp.hasMultipleInd ? "-" : `${grp.indEntries[0]?.indSeq || 1}.`;
+
+    grp.indEntries.forEach((entry, idxInGrp) => {
+      lampiran3RowsHtml.push(`
+        <tr>
+          ${isFirstOverallRow ? `<td rowspan="${totalL3Rows}" class="l3-center">1.</td>` : ""}
+          ${isFirstOverallRow ? `<td rowspan="${totalL3Rows}" class="l3-justify">${namaKegiatanTunggalL3}</td>` : ""}
+          ${idxInGrp === 0 ? `<td rowspan="${sasaranSpan}" class="l3-item">${sasaranMarker} ${grp.sasaranTeks}</td>` : ""}
+          <td class="l3-item">${entry.indSeq}. ${entry.indTeks}</td>
+          <td class="l3-justify">${entry.outTeksGabung}</td>
+          <td class="l3-center">${entry.jmlGabung}</td>
+          <td class="l3-center">${entry.persenGabung}</td>
+          <td class="l3-center">${entry.satuanGabung}</td>
+          <td class="col-rp l3-justify" style="white-space:nowrap;">${entry.anggaranGabung}</td>
+        </tr>
+      `);
+      isFirstOverallRow = false;
+    });
+  });
+
   const lembaran3Html = `
     <div id="lembaran3" class="lembaran lembaran-landscape">
       ${lampiran2KananHtml}
@@ -1465,7 +1545,8 @@ const totalL3Rows = lampiran3Entries.length;
         ${judulJabatanP1}<br />
         TAHUN ${data.tahun}
       </div>
-<table class="lampiran-table lampiran3-table">
+
+      <table class="lampiran-table lampiran3-table">
         <thead>
           <tr>
             <th rowspan="2" style="width:32px;">No.</th>
@@ -1494,7 +1575,7 @@ const totalL3Rows = lampiran3Entries.length;
           </tr>
         </thead>
         <tbody>
-          ${lampiran3RowsHtml || `<tr><td colspan="9" style="text-align:center;">Belum ada rincian kegiatan, sasaran, indikator, dan output</td></tr>`}
+          ${lampiran3RowsHtml.join("") || `<tr><td colspan="9" style="text-align:center;">Belum ada rincian kegiatan, sasaran, indikator, dan output</td></tr>`}
         </tbody>
       </table>
 
