@@ -306,6 +306,10 @@ function formatTargetLampiran1Teks(val) {
   return `Target : ${raw}`;
 }
 
+function formatNomorOutput(totalCount, idx) {
+  return totalCount <= 1 ? "-" : `${idx + 1}.`;
+}
+
 function findEselon2Location(e2Id) {
   for (const e1 of dbPejabat.eselon1List || []) {
     const e2 = (e1.eselon2List || []).find(x => x.id === e2Id);
@@ -815,151 +819,182 @@ selectBagian.addEventListener("change", refreshSubbagDropdown);
 selectSubbag.addEventListener("change", applyHierarchyToPejabatFields);
 
 // ==========================================
-// HIRARKI PENGINPUTAN: SASARAN KEGIATAN > KEGIATAN / OUTPUT > INDIKATOR KINERJA + TARGET
+// HIRARKI PENGINPUTAN:
+// NAMA KEGIATAN -> SASARAN KEGIATAN -> INDIKATOR KINERJA -> OUTPUT INDIKATOR KINERJA
 // ==========================================
-function createIndikatorItemRow(indObj = { indikator: "", target: "" }) {
-  const row = document.createElement("div");
-  row.className = "indikator-item-row";
-  row.style.cssText = "display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap;";
-  row.innerHTML = `
-    <input type="text" class="f-ind-item" placeholder="Indikator Kinerja (contoh: Jumlah Kegiatan Kemitraan Dengan Lembaga Pemerintah Yang Terlaksana.)..." value="${escAttr(indObj.indikator || "")}" style="flex:3;min-width:220px;" />
-    <input type="text" class="f-ind-target" placeholder="Target (contoh: 12)..." value="${escAttr(indObj.target || "")}" style="flex:1;min-width:110px;" />
-    <button type="button" class="btn btn-outline btn-sm btn-del-ind-item" title="Hapus Indikator">×</button>
-  `;
-  row.querySelector(".btn-del-ind-item").addEventListener("click", () => {
-    const listWrap = row.parentElement;
-    if (listWrap.children.length > 1) row.remove();
-    else {
-      row.querySelector(".f-ind-item").value = "";
-      row.querySelector(".f-ind-target").value = "";
-    }
-  });
-  return row;
-}
-
-function createKegiatanSubCard(kegObj = {
-  namaKegiatan: "",
+function createOutputRow(outObj = {
   uraian: "",
   targetJumlah: "",
   targetPersen: "100%",
   satuanVolume: "Laporan",
-  anggaran: "",
-  indikatorList: [{}]
+  anggaran: ""
 }) {
+  const row = document.createElement("div");
+  row.className = "output-item-card";
+  row.style.cssText = "margin-top:8px;padding:10px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;";
+  row.innerHTML = `
+    <div class="section-head" style="margin-bottom:6px;">
+      <strong style="font-size:11.5px;color:#0f172a;">Output Indikator Kinerja <span class="out-num"></span> (Lampiran I Kegiatan &amp; Lampiran II Output)</strong>
+      <button type="button" class="btn btn-outline btn-sm btn-del-out">×</button>
+    </div>
+    <div class="grid-4" style="margin-bottom:0;">
+      <div style="grid-column: span 2;">
+        <label style="margin-top:0;">Uraian Output Indikator Kinerja</label>
+        <input type="text" class="o-uraian" placeholder="Contoh: Kolaborasi dan Kemitraan Kementerian dan Lembaga" value="${escAttr(outObj.uraian || "")}" />
+      </div>
+      <div>
+        <label style="margin-top:0;">Target Jumlah</label>
+        <input type="text" class="o-jumlah" placeholder="Contoh: 12" value="${escAttr(outObj.targetJumlah || "")}" />
+      </div>
+      <div>
+        <label style="margin-top:0;">Target (%)</label>
+        <input type="text" class="o-persen" placeholder="100%" value="${escAttr(outObj.targetPersen !== undefined ? outObj.targetPersen : "100%")}" />
+      </div>
+    </div>
+    <div class="grid-2" style="margin-top:6px;margin-bottom:0;">
+      <div>
+        <label style="margin-top:0;">Satuan Volume (Lampiran II)</label>
+        <input type="text" class="o-satuan" placeholder="Laporan" value="${escAttr(outObj.satuanVolume || "Laporan")}" />
+      </div>
+      <div>
+        <label style="margin-top:0;">Jumlah Anggaran Rp (Lampiran I &amp; II)</label>
+        <input type="number" class="o-anggaran" min="0" placeholder="0" value="${outObj.anggaran || ""}" />
+      </div>
+    </div>
+  `;
+
+  row.querySelector(".btn-del-out").addEventListener("click", () => {
+    const parentList = row.parentElement;
+    if (parentList.children.length > 1) {
+      row.remove();
+      refreshOutputNumbers(parentList);
+      syncRingkasanKegiatanTableFromSasaran();
+    } else {
+      row.querySelector(".o-uraian").value = "";
+      row.querySelector(".o-jumlah").value = "";
+      row.querySelector(".o-persen").value = "100%";
+      row.querySelector(".o-satuan").value = "Laporan";
+      row.querySelector(".o-anggaran").value = "";
+      syncRingkasanKegiatanTableFromSasaran();
+    }
+  });
+
+  return row;
+}
+
+function refreshOutputNumbers(outListEl) {
+  const cards = [...outListEl.querySelectorAll(".output-item-card")];
+  cards.forEach((card, idx) => {
+    const numEl = card.querySelector(".out-num");
+    if (numEl) {
+      numEl.textContent = cards.length <= 1 ? "(-)" : `#${idx + 1}`;
+    }
+  });
+}
+
+function createIndikatorSubCard(indObj = { indikator: "", target: "", outputList: [{}] }) {
   const card = document.createElement("div");
-  card.className = "kegiatan-sub-card";
+  card.className = "indikator-sub-card";
   card.style.cssText = "margin-top:10px;padding:12px;border-left:3px solid #6b1515;border:1px solid #cbd5e1;border-radius:8px;background:#ffffff;";
 
   card.innerHTML = `
     <div class="section-head" style="margin-bottom:8px;">
-      <strong style="font-size:12px;color:#1e293b;">Rincian Output / Kegiatan <span class="keg-num"></span></strong>
+      <strong style="font-size:12px;color:#6b1515;">Indikator Kinerja <span class="ind-num"></span> (di bawah Sasaran Kegiatan)</strong>
       <div class="toolbar-right">
-        <button type="button" class="btn btn-outline btn-sm btn-add-ind-item">+ Indikator Kinerja</button>
-        <button type="button" class="btn btn-danger btn-sm btn-del-keg-card">Hapus Rincian</button>
-      </div>
-    </div>
-    <div class="grid-2" style="margin-bottom:8px;">
-      <div>
-        <label style="margin-top:0;">Nama Kegiatan (masuk ke Lampiran II • Nama Kegiatan)</label>
-        <input type="text" class="k-nama-kegiatan" placeholder="Contoh: Hubungan Lembaga Pemerintah" value="${escAttr(kegObj.namaKegiatan || "")}" />
-      </div>
-      <div>
-        <label style="margin-top:0;">Output Indikator Kinerja (masuk ke Lampiran I Kegiatan &amp; Lampiran II Output)</label>
-        <input type="text" class="k-uraian" placeholder="Contoh: Kolaborasi dan Kemitraan Kementerian Lembaga" value="${escAttr(kegObj.uraian || "")}" />
+        <button type="button" class="btn btn-outline btn-sm btn-add-out">+ Output Indikator</button>
+        <button type="button" class="btn btn-danger btn-sm btn-del-ind-card">Hapus Indikator</button>
       </div>
     </div>
     <div class="grid-4" style="margin-bottom:8px;">
-      <div>
-        <label style="margin-top:0;">Target Kinerja — Jumlah (Lampiran II)</label>
-        <input type="text" class="k-jumlah" placeholder="Contoh: 12" value="${escAttr(kegObj.targetJumlah || "")}" />
+      <div style="grid-column: span 3;">
+        <label style="margin-top:0;">Indikator Kinerja (Lampiran I &amp; II)</label>
+        <input type="text" class="f-ind-item" placeholder="Contoh: Jumlah Kegiatan Kemitraan Dengan Lembaga Pemerintah Yang Terlaksana" value="${escAttr(indObj.indikator || "")}" />
       </div>
       <div>
-        <label style="margin-top:0;">Target Kinerja — Persentase % (Lampiran II)</label>
-        <input type="text" class="k-persen" placeholder="100%" value="${escAttr(kegObj.targetPersen !== undefined ? kegObj.targetPersen : "100%")}" />
-      </div>
-      <div>
-        <label style="margin-top:0;">Satuan Volume (Lampiran II)</label>
-        <input type="text" class="k-satuan" placeholder="Laporan" value="${escAttr(kegObj.satuanVolume || "Laporan")}" />
-      </div>
-      <div>
-        <label style="margin-top:0;">Anggaran Rp (Lampiran I &amp; II)</label>
-        <input type="number" class="k-anggaran" min="0" placeholder="0" value="${kegObj.anggaran || ""}" />
+        <label style="margin-top:0;">Target Indikator (Lampiran I)</label>
+        <input type="text" class="f-ind-target" placeholder="Contoh: 12" value="${escAttr(indObj.target || "")}" />
       </div>
     </div>
-    <div class="ind-sub-wrap" style="margin-top:8px;padding-top:8px;border-top:1px dashed #cbd5e1;">
-      <label style="margin-top:0;color:#6b1515;">Indikator Kinerja &amp; Target Indikator (Lampiran I &amp; II)</label>
-      <div class="ind-items-list"></div>
+    <div class="out-sub-wrap" style="margin-top:8px;padding-top:8px;border-top:1px dashed #cbd5e1;">
+      <label style="margin-top:0;color:#1e293b;">Output Indikator Kinerja Kegiatan (1 item = (-), lebih dari 1 item = 1, 2, ...)</label>
+      <div class="out-items-list"></div>
     </div>
   `;
 
-  const itemsListEl = card.querySelector(".ind-items-list");
-  const inds = kegObj.indikatorList && kegObj.indikatorList.length ? kegObj.indikatorList : [{}];
-  inds.forEach(ind => itemsListEl.appendChild(createIndikatorItemRow(ind)));
+  const outListEl = card.querySelector(".out-items-list");
+  const outs = indObj.outputList && indObj.outputList.length ? indObj.outputList : [{}];
+  outs.forEach(o => outListEl.appendChild(createOutputRow(o)));
+  refreshOutputNumbers(outListEl);
 
-  card.querySelector(".btn-add-ind-item").addEventListener("click", () => {
-    itemsListEl.appendChild(createIndikatorItemRow());
+  card.querySelector(".btn-add-out").addEventListener("click", () => {
+    outListEl.appendChild(createOutputRow());
+    refreshOutputNumbers(outListEl);
+    syncRingkasanKegiatanTableFromSasaran();
   });
 
-  card.querySelector(".btn-del-keg-card").addEventListener("click", () => {
+  card.querySelector(".btn-del-ind-card").addEventListener("click", () => {
     const parentList = card.parentElement;
     if (parentList.children.length > 1) {
       card.remove();
-      refreshKegiatanNumbersInSasaran(parentList);
+      refreshIndikatorNumbersInSasaran(parentList);
       syncRingkasanKegiatanTableFromSasaran();
     } else {
-      alert("Minimal harus ada 1 rincian pada setiap Sasaran Kegiatan.");
+      alert("Minimal harus ada 1 Indikator Kinerja pada setiap Sasaran Kegiatan.");
     }
   });
 
   return card;
 }
 
-function refreshKegiatanNumbersInSasaran(kegListEl) {
-  [...kegListEl.querySelectorAll(".kegiatan-sub-card")].forEach((kCard, idx) => {
-    const numEl = kCard.querySelector(".keg-num");
+function refreshIndikatorNumbersInSasaran(indListEl) {
+  [...indListEl.querySelectorAll(".indikator-sub-card")].forEach((iCard, idx) => {
+    const numEl = iCard.querySelector(".ind-num");
     if (numEl) numEl.textContent = "#" + (idx + 1);
   });
 }
 
-function addSasaranBlock(sasaranObj = { sasaran: "", kegiatanList: [{}], indikatorList: [] }) {
+function addSasaranBlock(sasaranObj = { namaKegiatan: "", sasaran: "", indikatorList: [{}] }) {
   const block = document.createElement("div");
   block.className = "sasaran-card";
   block.innerHTML = `
     <div class="sasaran-top">
       <span class="sasaran-title">Sasaran Kegiatan <span class="sasaran-num"></span></span>
       <div class="toolbar-right">
-        <button type="button" class="btn btn-secondary btn-sm btn-add-keg">+ Tambah Output / Kegiatan</button>
+        <button type="button" class="btn btn-secondary btn-sm btn-add-ind">+ Tambah Indikator Kinerja</button>
         <button type="button" class="btn btn-danger btn-sm btn-del-sasaran">Hapus Sasaran</button>
       </div>
     </div>
-    <textarea class="f-sasaran" placeholder="Contoh: Terlaksananya Pembinaan Hubungan Kemitraan Dengan Lembaga Pemerintah Yang Sinergis Untuk Mendukung Program Kemhan...">${sasaranObj.sasaran || ""}</textarea>
-    <div class="keg-items-list"></div>
+    <div style="margin-bottom:8px;">
+      <label style="margin-top:0;">Nama Kegiatan (masuk ke Lampiran II • Nama Kegiatan)</label>
+      <input type="text" class="f-nama-kegiatan" placeholder="Contoh: Hubungan Lembaga Pemerintah" value="${escAttr(sasaranObj.namaKegiatan || "")}" />
+    </div>
+    <div>
+      <label style="margin-top:0;">Sasaran Kegiatan (masuk ke Lampiran I &amp; II • Sasaran Kegiatan)</label>
+      <textarea class="f-sasaran" placeholder="Contoh: Terlaksananya Pembinaan Hubungan Kemitraan Dengan Lembaga Pemerintah Yang Sinergis Untuk Mendukung Program Kemhan">${sasaranObj.sasaran || ""}</textarea>
+    </div>
+    <div class="ind-items-list"></div>
   `;
 
-  const kegListEl = block.querySelector(".keg-items-list");
-  let initialKegList = [];
-  if (Array.isArray(sasaranObj.kegiatanList) && sasaranObj.kegiatanList.length) {
-    initialKegList = sasaranObj.kegiatanList;
-  } else if (Array.isArray(sasaranObj.indikatorList) && sasaranObj.indikatorList.length) {
-    initialKegList = [{
-      namaKegiatan: "",
-      uraian: "",
-      targetJumlah: "",
-      targetPersen: "100%",
-      satuanVolume: "Laporan",
-      anggaran: "",
-      indikatorList: sasaranObj.indikatorList
+  const indListEl = block.querySelector(".ind-items-list");
+  let initialIndList = [];
+  if (Array.isArray(sasaranObj.indikatorList) && sasaranObj.indikatorList.length) {
+    initialIndList = sasaranObj.indikatorList;
+  } else if (Array.isArray(sasaranObj.kegiatanList) && sasaranObj.kegiatanList.length) {
+    initialIndList = [{
+      indikator: "",
+      target: "",
+      outputList: sasaranObj.kegiatanList
     }];
   } else {
-    initialKegList = [{}];
+    initialIndList = [{}];
   }
 
-  initialKegList.forEach(kItem => kegListEl.appendChild(createKegiatanSubCard(kItem)));
-  refreshKegiatanNumbersInSasaran(kegListEl);
+  initialIndList.forEach(indItem => indListEl.appendChild(createIndikatorSubCard(indItem)));
+  refreshIndikatorNumbersInSasaran(indListEl);
 
-  block.querySelector(".btn-add-keg").addEventListener("click", () => {
-    kegListEl.appendChild(createKegiatanSubCard());
-    refreshKegiatanNumbersInSasaran(kegListEl);
+  block.querySelector(".btn-add-ind").addEventListener("click", () => {
+    indListEl.appendChild(createIndikatorSubCard());
+    refreshIndikatorNumbersInSasaran(indListEl);
     syncRingkasanKegiatanTableFromSasaran();
   });
 
@@ -986,15 +1021,25 @@ function refreshSasaranNumbers() {
 function syncRingkasanKegiatanTableFromSasaran() {
   if (!kegiatanAnggaranBody) return;
   const rows = [];
+
   [...sasaranContainer.querySelectorAll(".sasaran-card")].forEach(sCard => {
-    [...sCard.querySelectorAll(".kegiatan-sub-card")].forEach(kCard => {
-      rows.push({
-        namaKegiatan: kCard.querySelector(".k-nama-kegiatan")?.value.trim() || "",
-        uraian: kCard.querySelector(".k-uraian")?.value.trim() || "",
-        targetJumlah: kCard.querySelector(".k-jumlah")?.value.trim() || "-",
-        targetPersen: kCard.querySelector(".k-persen")?.value.trim() || "100%",
-        satuanVolume: kCard.querySelector(".k-satuan")?.value.trim() || "Laporan",
-        anggaran: Number(kCard.querySelector(".k-anggaran")?.value || 0)
+    const namaKegiatan = sCard.querySelector(".f-nama-kegiatan")?.value.trim() || "-";
+    [...sCard.querySelectorAll(".indikator-sub-card")].forEach((iCard, iIdx) => {
+      const indNama = iCard.querySelector(".f-ind-item")?.value.trim() || `Indikator #${iIdx + 1}`;
+      const outCards = [...iCard.querySelectorAll(".output-item-card")];
+      const totalOut = outCards.length;
+
+      outCards.forEach((oCard, oIdx) => {
+        rows.push({
+          namaKegiatan,
+          indikatorNama: indNama,
+          outNo: formatNomorOutput(totalOut, oIdx),
+          uraian: oCard.querySelector(".o-uraian")?.value.trim() || "",
+          targetJumlah: oCard.querySelector(".o-jumlah")?.value.trim() || "-",
+          targetPersen: oCard.querySelector(".o-persen")?.value.trim() || "100%",
+          satuanVolume: oCard.querySelector(".o-satuan")?.value.trim() || "Laporan",
+          anggaran: Number(oCard.querySelector(".o-anggaran")?.value || 0)
+        });
       });
     });
   });
@@ -1003,25 +1048,27 @@ function syncRingkasanKegiatanTableFromSasaran() {
   if (thead) {
     thead.innerHTML = `
       <tr>
-        <th style="width:20%;">Nama Kegiatan (Lamp. II)</th>
-        <th style="width:32%;">Output Indikator Kinerja (Lamp. I &amp; II)</th>
-        <th style="width:10%;">Jumlah</th>
-        <th style="width:10%;">Persen %</th>
-        <th style="width:12%;">Satuan Vol</th>
-        <th style="width:16%;">Anggaran Rp</th>
+        <th style="width:16%;">Nama Kegiatan</th>
+        <th style="width:20%;">Indikator Kinerja</th>
+        <th style="width:30%;">Output Indikator Kinerja</th>
+        <th style="width:8%;">Jml</th>
+        <th style="width:8%;">%</th>
+        <th style="width:10%;">Satuan</th>
+        <th style="width:8%;">Anggaran</th>
       </tr>
     `;
   }
 
   if (!rows.length) {
-    kegiatanAnggaranBody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;">Belum ada rincian kegiatan.</td></tr>`;
+    kegiatanAnggaranBody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#64748b;">Belum ada rincian output &amp; anggaran.</td></tr>`;
     return;
   }
 
   kegiatanAnggaranBody.innerHTML = rows.map(r => `
     <tr>
-      <td>${r.namaKegiatan || "-"}</td>
-      <td>${r.uraian || "-"}</td>
+      <td>${r.namaKegiatan}</td>
+      <td>${r.indikatorNama}</td>
+      <td><strong>${r.outNo}</strong> ${r.uraian || "-"}</td>
       <td style="text-align:center;">${r.targetJumlah || "-"}</td>
       <td style="text-align:center;">${formatPersenTeks(r.targetPersen) || "100%"}</td>
       <td style="text-align:center;">${r.satuanVolume || "Laporan"}</td>
@@ -1031,10 +1078,10 @@ function syncRingkasanKegiatanTableFromSasaran() {
 }
 
 document.getElementById("btnTambahKegiatanAnggaran")?.addEventListener("click", () => {
-  const firstSasaranKegList = sasaranContainer.querySelector(".sasaran-card .keg-items-list");
-  if (firstSasaranKegList) {
-    firstSasaranKegList.appendChild(createKegiatanSubCard());
-    refreshKegiatanNumbersInSasaran(firstSasaranKegList);
+  const firstOutList = sasaranContainer.querySelector(".sasaran-card .indikator-sub-card .out-items-list");
+  if (firstOutList) {
+    firstOutList.appendChild(createOutputRow());
+    refreshOutputNumbers(firstOutList);
     syncRingkasanKegiatanTableFromSasaran();
   }
 });
@@ -1046,56 +1093,57 @@ function collectFormData() {
   let totalAnggaran = 0;
   const kegiatanAnggaranList = [];
 
-  [...sasaranContainer.querySelectorAll(".sasaran-card")].forEach(card => {
-    const sasaranText = card.querySelector(".f-sasaran")?.value.trim() || "";
-    const kegiatanList = [];
-    const flatIndikatorList = [];
+  [...sasaranContainer.querySelectorAll(".sasaran-card")].forEach(sCard => {
+    const namaKegiatan = sCard.querySelector(".f-nama-kegiatan")?.value.trim() || "";
+    const sasaranText = sCard.querySelector(".f-sasaran")?.value.trim() || "";
+    const indikatorList = [];
 
-    [...card.querySelectorAll(".kegiatan-sub-card")].forEach(kCard => {
-      const namaKegiatan = kCard.querySelector(".k-nama-kegiatan")?.value.trim() || "";
-      const uraian = kCard.querySelector(".k-uraian")?.value.trim() || "";
-      const targetJumlah = kCard.querySelector(".k-jumlah")?.value.trim() || "-";
-      const targetPersen = kCard.querySelector(".k-persen")?.value.trim() || "100%";
-      const satuanVolume = kCard.querySelector(".k-satuan")?.value.trim() || "Laporan";
-      const anggaran = Number(kCard.querySelector(".k-anggaran")?.value || 0);
+    [...sCard.querySelectorAll(".indikator-sub-card")].forEach(iCard => {
+      const indikator = iCard.querySelector(".f-ind-item")?.value.trim() || "";
+      const target = iCard.querySelector(".f-ind-target")?.value.trim() || "";
+      const outCards = [...iCard.querySelectorAll(".output-item-card")];
+      const totalOut = outCards.length;
+      const outputList = [];
 
-      const indItems = [...kCard.querySelectorAll(".indikator-item-row")]
-        .map(row => ({
-          indikator: row.querySelector(".f-ind-item")?.value.trim() || "",
-          target: row.querySelector(".f-ind-target")?.value.trim() || ""
-        }))
-        .filter(x => x.indikator || x.target);
+      outCards.forEach((oCard, oIdx) => {
+        const uraian = oCard.querySelector(".o-uraian")?.value.trim() || "";
+        const targetJumlah = oCard.querySelector(".o-jumlah")?.value.trim() || "-";
+        const targetPersen = oCard.querySelector(".o-persen")?.value.trim() || "100%";
+        const satuanVolume = oCard.querySelector(".o-satuan")?.value.trim() || "Laporan";
+        const anggaran = Number(oCard.querySelector(".o-anggaran")?.value || 0);
 
-      indItems.forEach(it => flatIndikatorList.push(it));
+        if (uraian || anggaran > 0 || (targetJumlah && targetJumlah !== "-")) {
+          totalAnggaran += anggaran;
+          const outItem = {
+            no: formatNomorOutput(totalOut, oIdx),
+            namaKegiatan,
+            sasaran: sasaranText,
+            indikator,
+            uraian,
+            targetJumlah,
+            targetPersen,
+            satuanVolume,
+            anggaran
+          };
+          outputList.push(outItem);
+          kegiatanAnggaranList.push(outItem);
+        }
+      });
 
-      if (namaKegiatan || uraian || anggaran > 0 || indItems.length > 0) {
-        totalAnggaran += anggaran;
-        const kegEntry = {
-          namaKegiatan,
-          uraian,
-          targetJumlah,
-          targetPersen,
-          satuanVolume,
-          anggaran,
-          indikatorList: indItems
-        };
-        kegiatanList.push(kegEntry);
-        kegiatanAnggaranList.push({
-          namaKegiatan,
-          uraian,
-          targetJumlah,
-          targetPersen,
-          satuanVolume,
-          anggaran
+      if (indikator || target || outputList.length > 0) {
+        indikatorList.push({
+          indikator,
+          target,
+          outputList
         });
       }
     });
 
-    if (sasaranText || kegiatanList.length > 0 || flatIndikatorList.length > 0) {
+    if (namaKegiatan || sasaranText || indikatorList.length > 0) {
       sasaranList.push({
+        namaKegiatan,
         sasaran: sasaranText,
-        kegiatanList,
-        indikatorList: flatIndikatorList.length ? flatIndikatorList : [{}]
+        indikatorList: indikatorList.length ? indikatorList : [{}]
       });
     }
   });
@@ -1168,17 +1216,6 @@ function populateFormFromData(data) {
 
   sasaranContainer.innerHTML = "";
   const sList = (data.sasaranList && data.sasaranList.length) ? structuredClone(data.sasaranList) : [{}];
-  if (Array.isArray(data.kegiatanAnggaranList) && data.kegiatanAnggaranList.length && sList[0] && !sList[0].kegiatanList?.length) {
-    sList[0].kegiatanList = data.kegiatanAnggaranList.map((k, idx) => ({
-      namaKegiatan: k.namaKegiatan || "",
-      uraian: k.uraian || "",
-      targetJumlah: k.targetJumlah || "-",
-      targetPersen: k.targetPersen || "100%",
-      satuanVolume: k.satuanVolume || "Laporan",
-      anggaran: k.anggaran || "",
-      indikatorList: idx === 0 ? (sList[0].indikatorList || [{}]) : [{}]
-    }));
-  }
   sList.forEach(addSasaranBlock);
   syncRingkasanKegiatanTableFromSasaran();
 }
@@ -1266,7 +1303,7 @@ function renderPerjanjianKinerja(data) {
   const tahunLampiran = data.lampiranTahun || data.tahun;
   const satkerLampiran = data.eselon2 || data.eselon1 || "Biro Infohan Setjen Kemhan";
 
-  // Header kanan atas Lembar Kedua: Lampiran I (Justify & menyesuaikan unit Eselon II)
+  // Header kanan atas Lembar Kedua: Lampiran I
   const lampiran1KananHtml = `
     <div class="lampiran-kanan-wrap">
       <div class="lampiran-kanan-atas">
@@ -1276,7 +1313,7 @@ function renderPerjanjianKinerja(data) {
     </div>
   `;
 
-  // Header kanan atas Lembar Ketiga: Lampiran II (Justify & menyesuaikan unit Eselon II)
+  // Header kanan atas Lembar Ketiga: Lampiran II
   const lampiran2KananHtml = `
     <div class="lampiran-kanan-wrap">
       <div class="lampiran-kanan-atas">
@@ -1351,87 +1388,89 @@ function renderPerjanjianKinerja(data) {
     </div>
   `;
 
-  // Lembar Ketiga (Lampiran II - Landscape):
-    const namaKegiatanL3 = kegList.find(k => k.namaKegiatan)?.namaKegiatan
-    || data.unitKegiatanLabel || data.subbag || data.bagian || data.eselon2 || data.eselon1 || "-";
+  // ==========================================
+  // LEMBAR KETIGA (LAMPIRAN II - LANDSCAPE)
+  // POLA: NAMA KEGIATAN -> SASARAN KEGIATAN -> INDIKATOR KINERJA -> OUTPUT INDIKATOR KINERJA
+  // NOMOR OUTPUT: "-" JIKA 1, ATAU "1.", "2.", DST. JIKA > 1 PER INDIKATOR
+  // ==========================================
+  const lampiran3Blocks = [];
+  let mainRowCounter = 0;
 
-  const sasaranArrL3 = (data.sasaranList || [])
-    .map((sObj, i) => ({
-      no: `${i + 1}.`,
-      teks: String(sObj.sasaran || "").replace(/^\s*\d+[\.\)]\s*/, "").trim()
-    }))
-    .filter(item => item.teks);
+  (data.sasaranList || []).forEach(sObj => {
+    const namaKeg = String(sObj.namaKegiatan || "").trim()
+      || data.unitKegiatanLabel || data.subbag || data.bagian || data.eselon2 || data.eselon1 || "-";
+    const sasaranTeks = String(sObj.sasaran || "").replace(/^\s*\d+[\.\)]\s*/, "").trim() || "-";
+    const inds = Array.isArray(sObj.indikatorList) && sObj.indikatorList.length ? sObj.indikatorList : [{}];
 
-  const sasaranUtamaL3Html = sasaranArrL3.length
-    ? `
-      <table class="sub-no-table">
-        <tbody>
-          ${sasaranArrL3.map(item => `
-            <tr>
-              <td class="col-sub-no">${item.no}</td>
-              <td class="col-sub-teks">${item.teks}</td>
-            </tr>
-          `).join("")}
-        </tbody>
-      </table>
-    `
-    : "-";
+    inds.forEach(indObj => {
+      mainRowCounter += 1;
+      const indTeks = String(indObj.indikator || "").replace(/^\s*(?:\d+[\.\)]|-)\s*/, "").trim() || "-";
+      const outs = Array.isArray(indObj.outputList) && indObj.outputList.length
+        ? indObj.outputList
+        : [{ uraian: "-", targetJumlah: "-", targetPersen: "100%", satuanVolume: "Laporan", anggaran: 0 }];
+      const totalOut = outs.length;
 
-  const indikatorArrL3 = (data.sasaranList || [])
-    .flatMap(sObj => (sObj.indikatorList || []).map((ind, idx) => ({
-      no: `${idx + 1}.`,
-      teks: String(ind.indikator || "").replace(/^\s*(?:\d+[\.\)]|-)\s*/, "").trim()
-    })))
-    .filter(item => item.teks);
+      const outRowsHtml = outs.map((o, oIdx) => {
+        const cleanOut = String(o.uraian || "-").replace(/^\s*(?:\d+[\.\)]|-)\s*/, "").trim();
+        const markerOut = formatNomorOutput(totalOut, oIdx);
+        const jmlTampil = o.targetJumlah || "-";
+        const persenTampil = formatPersenTeks(o.targetPersen) || "100%";
+        const satuanTampil = o.satuanVolume || "Laporan";
 
-  const indikatorUtamaL3Html = indikatorArrL3.length
-    ? `
-      <table class="sub-no-table">
-        <tbody>
-          ${indikatorArrL3.map(item => `
-            <tr>
-              <td class="col-sub-no">${item.no}</td>
-              <td class="col-sub-teks">${item.teks}</td>
-            </tr>
-          `).join("")}
-        </tbody>
-      </table>
-    `
-    : "-";
+        return `
+          <tr>
+            <td class="col-sub-wrap">
+              <table class="sub-no-table">
+                <tbody>
+                  <tr>
+                    <td class="col-sub-no">${markerOut}</td>
+                    <td class="col-sub-teks">${cleanOut}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </td>
+            <td style="text-align:center;">${jmlTampil}</td>
+            <td style="text-align:center;">${persenTampil}</td>
+            <td style="text-align:center;">${satuanTampil}</td>
+            <td class="col-rp" style="white-space:nowrap;">${formatRpDash(o.anggaran)}</td>
+          </tr>
+        `;
+      });
 
-  const outputRowsL3 = kegList.length
-    ? kegList
-    : [{ namaKegiatan: namaKegiatanL3, uraian: "-", targetJumlah: "-", targetPersen: "100%", satuanVolume: "Laporan", anggaran: 0 }];
+      const firstOut = outRowsHtml[0] || "";
+      const restOuts = outRowsHtml.slice(1);
 
-  const lampiran3RowsHtml = outputRowsL3.map((k, idx) => {
-    const cleanOutput = String(k.uraian || "-").replace(/^\s*(?:\d+[\.\)]|-)\s*/, "").trim();
-    const jmlTampil = k.targetJumlah || "-";
-    const persenTampil = formatPersenTeks(k.targetPersen) || "100%";
-    const satuanTampil = k.satuanVolume || "Laporan";
+      lampiran3Blocks.push(`
+        <tr>
+          <td rowspan="${outRowsHtml.length}" style="text-align:center;">${mainRowCounter}.</td>
+          <td rowspan="${outRowsHtml.length}">${namaKeg}</td>
+          <td rowspan="${outRowsHtml.length}" class="col-sub-wrap">
+            <table class="sub-no-table">
+              <tbody>
+                <tr>
+                  <td class="col-sub-no">${mainRowCounter}.</td>
+                  <td class="col-sub-teks">${sasaranTeks}</td>
+                </tr>
+              </tbody>
+            </table>
+          </td>
+          <td rowspan="${outRowsHtml.length}" class="col-sub-wrap">
+            <table class="sub-no-table">
+              <tbody>
+                <tr>
+                  <td class="col-sub-no">${mainRowCounter}.</td>
+                  <td class="col-sub-teks">${indTeks}</td>
+                </tr>
+              </tbody>
+            </table>
+          </td>
+          ${firstOut.replace(/^<tr>/, "").replace(/<\/tr>$/, "")}
+        </tr>
+        ${restOuts.join("")}
+      `);
+    });
+  });
 
-    return `
-      <tr>
-        ${idx === 0 ? `<td rowspan="${outputRowsL3.length}" style="text-align:center;">1.</td>` : ""}
-        ${idx === 0 ? `<td rowspan="${outputRowsL3.length}">${namaKegiatanL3}</td>` : ""}
-        ${idx === 0 ? `<td rowspan="${outputRowsL3.length}" class="col-sub-wrap">${sasaranUtamaL3Html}</td>` : ""}
-        ${idx === 0 ? `<td rowspan="${outputRowsL3.length}" class="col-sub-wrap">${indikatorUtamaL3Html}</td>` : ""}
-        <td class="col-sub-wrap">
-          <table class="sub-no-table">
-            <tbody>
-              <tr>
-                <td class="col-sub-no">${idx + 1}.</td>
-                <td class="col-sub-teks">${cleanOutput}</td>
-              </tr>
-            </tbody>
-          </table>
-        </td>
-        <td style="text-align:center;">${jmlTampil}</td>
-        <td style="text-align:center;">${persenTampil}</td>
-        <td style="text-align:center;">${satuanTampil}</td>
-        <td class="col-rp" style="white-space:nowrap;">${formatRpDash(k.anggaran)}</td>
-      </tr>
-    `;
-  }).join("");
   const lembaran3Html = `
     <div id="lembaran3" class="lembaran lembaran-landscape">
       ${lampiran2KananHtml}
@@ -1446,9 +1485,9 @@ function renderPerjanjianKinerja(data) {
         <thead>
           <tr>
             <th rowspan="2" style="width:36px;">No.</th>
-            <th rowspan="2" style="width:11%;">Nama Kegiatan</th>
+            <th rowspan="2" style="width:12%;">Nama Kegiatan</th>
             <th rowspan="2" style="width:16%;">Sasaran Kegiatan</th>
-            <th rowspan="2" style="width:20%;">Indikator Kinerja</th>
+            <th rowspan="2" style="width:19%;">Indikator Kinerja</th>
             <th rowspan="2" style="width:20%;">Output Indikator Kinerja Kegiatan</th>
             <th colspan="2">Target Kinerja</th>
             <th rowspan="2" style="width:7%;">Satuan Volume</th>
@@ -1471,7 +1510,7 @@ function renderPerjanjianKinerja(data) {
           </tr>
         </thead>
         <tbody>
-          ${lampiran3RowsHtml}
+          ${lampiran3Blocks.join("") || `<tr><td colspan="9" style="text-align:center;">Belum ada rincian kegiatan, sasaran, indikator, dan output</td></tr>`}
         </tbody>
       </table>
 
@@ -2790,19 +2829,26 @@ document.getElementById("btnIsiContoh").addEventListener("click", () => {
 
   sasaranContainer.innerHTML = "";
   addSasaranBlock({
+    namaKegiatan: "Hubungan Lembaga Pemerintah",
     sasaran: "Terlaksananya Pembinaan Hubungan Kemitraan Dengan Lembaga Pemerintah Yang Sinergis Untuk Mendukung Program Kemhan",
-    kegiatanList: [
+    indikatorList: [
       {
-        namaKegiatan: "Hubungan Lembaga Pemerintah",
-        uraian: "Kolaborasi dan Kemitraan Kementerian Lembaga",
-        targetJumlah: "12",
-        targetPersen: "100%",
-        satuanVolume: "Laporan",
-        anggaran: 53340000,
-        indikatorList: [
+        indikator: "Jumlah Kegiatan Kemitraan Dengan Lembaga Pemerintah Yang Terlaksana",
+        target: "12",
+        outputList: [
           {
-            indikator: "Jumlah Kegiatan Kemitraan Dengan Lembaga Pemerintah Yang Terlaksana.",
-            target: "12"
+            uraian: "Kolaborasi dan Kemitraan Kementerian dan Lembaga",
+            targetJumlah: "12",
+            targetPersen: "100%",
+            satuanVolume: "Laporan",
+            anggaran: 53340000
+          },
+          {
+            uraian: "Anugerah Media Humas",
+            targetJumlah: "1",
+            targetPersen: "100%",
+            satuanVolume: "Laporan",
+            anggaran: 85000000
           }
         ]
       }
