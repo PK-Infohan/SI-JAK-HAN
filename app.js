@@ -1389,61 +1389,6 @@ function renderPerjanjianKinerja(data) {
 
   // ==========================================
   // LEMBAR KETIGA (LAMPIRAN II - LANDSCAPE)
-  // - Nama Kegiatan cukup 1x (rowspan seluruh baris)
-  // - Sasaran Kegiatan & Indikator Kinerja berurutan per baris
-  // - Output Indikator Kinerja: "-" jika 1, atau "1.", "2.", dst. jika > 1 per indikator
-  // - Target bersih tanpa "Target :"
-  // ==========================================
-  const lampiran3Entries = [];
-  let indSeq = 0;
-
-  (data.sasaranList || []).forEach(sObj => {
-    const sasaranTeks = String(sObj.sasaran || "").replace(/^\s*\d+[\.\)]\s*/, "").trim() || "-";
-    const inds = Array.isArray(sObj.indikatorList) && sObj.indikatorList.length ? sObj.indikatorList : [{}];
-
-    inds.forEach(indObj => {
-      indSeq += 1;
-      const indTeks = String(indObj.indikator || "").replace(/^\s*(?:\d+[\.\)]|-)\s*/, "").trim() || "-";
-      const outs = Array.isArray(indObj.outputList) && indObj.outputList.length
-        ? indObj.outputList
-        : [{ uraian: "-", targetJumlah: "-", targetPersen: "100%", satuanVolume: "Laporan", anggaran: 0 }];
-      const totalOut = outs.length;
-
-      outs.forEach((o, oIdx) => {
-        const cleanOut = String(o.uraian || "-").replace(/^\s*(?:\d+[\.\)]|-)\s*/, "").trim();
-        const markerOut = formatNomorOutput(totalOut, oIdx);
-        const jmlTampil = formatTargetBersih(o.targetJumlah) || "-";
-        const persenTampil = formatPersenTeks(o.targetPersen) || "100%";
-        const satuanTampil = o.satuanVolume || "Laporan";
-
-        lampiran3Entries.push({
-          indSeq,
-          sasaranTeks,
-          indTeks,
-          markerOut,
-          cleanOut,
-          jmlTampil,
-          persenTampil,
-          satuanTampil,
-          anggaranRp: formatRpDash(o.anggaran)
-        });
-      });
-    });
-  });
-
-  const namaKegiatanTunggalL3 = String(
-    (data.sasaranList || []).find(s => String(s.namaKegiatan || "").trim())?.namaKegiatan
-    || data.unitKegiatanLabel
-    || data.subbag
-    || data.bagian
-    || data.eselon2
-    || data.eselon1
-    || "-"
-  ).trim();
-
-const totalL3Rows = lampiran3Entries.length;
- // ==========================================
-  // LEMBAR KETIGA (LAMPIRAN II - LANDSCAPE)
   // - Nama Kegiatan 1x (rowspan seluruh baris)
   // - Sasaran Kegiatan 1x per sasaran (rowspan & nomor "-") jika Indikator > 1
   // - Output Indikator Kinerja menyatu per Indikator dengan nomor "-" jika > 1
