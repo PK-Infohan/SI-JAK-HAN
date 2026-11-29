@@ -299,11 +299,10 @@ function formatPersenTeks(val) {
   return txt.endsWith("%") ? txt : `${txt}%`;
 }
 
-function formatTargetLampiran1Teks(val) {
+function formatTargetBersih(val) {
   const raw = String(val || "").trim();
   if (!raw || raw === "-") return "";
-  if (/^target\s*:/i.test(raw)) return raw;
-  return `Target : ${raw}`;
+  return raw.replace(/^target\s*:\s*/i, "").trim();
 }
 
 function formatNomorOutput(totalCount, idx) {
@@ -844,7 +843,7 @@ function createOutputRow(outObj = {
       </div>
       <div>
         <label style="margin-top:0;">Target Jumlah</label>
-        <input type="text" class="o-jumlah" placeholder="Contoh: 12" value="${escAttr(outObj.targetJumlah || "")}" />
+        <input type="text" class="o-jumlah" placeholder="Contoh: 12" value="${escAttr(formatTargetBersih(outObj.targetJumlah || ""))}" />
       </div>
       <div>
         <label style="margin-top:0;">Target (%)</label>
@@ -912,7 +911,7 @@ function createIndikatorSubCard(indObj = { indikator: "", target: "", outputList
       </div>
       <div>
         <label style="margin-top:0;">Target Indikator (Lampiran I)</label>
-        <input type="text" class="f-ind-target" placeholder="Contoh: 12" value="${escAttr(indObj.target || "")}" />
+        <input type="text" class="f-ind-target" placeholder="Contoh: 12" value="${escAttr(formatTargetBersih(indObj.target || ""))}" />
       </div>
     </div>
     <div class="out-sub-wrap" style="margin-top:8px;padding-top:8px;border-top:1px dashed #cbd5e1;">
@@ -1035,7 +1034,7 @@ function syncRingkasanKegiatanTableFromSasaran() {
           indikatorNama: indNama,
           outNo: formatNomorOutput(totalOut, oIdx),
           uraian: oCard.querySelector(".o-uraian")?.value.trim() || "",
-          targetJumlah: oCard.querySelector(".o-jumlah")?.value.trim() || "-",
+          targetJumlah: formatTargetBersih(oCard.querySelector(".o-jumlah")?.value.trim() || "") || "-",
           targetPersen: oCard.querySelector(".o-persen")?.value.trim() || "100%",
           satuanVolume: oCard.querySelector(".o-satuan")?.value.trim() || "Laporan",
           anggaran: Number(oCard.querySelector(".o-anggaran")?.value || 0)
@@ -1100,14 +1099,14 @@ function collectFormData() {
 
     [...sCard.querySelectorAll(".indikator-sub-card")].forEach(iCard => {
       const indikator = iCard.querySelector(".f-ind-item")?.value.trim() || "";
-      const target = iCard.querySelector(".f-ind-target")?.value.trim() || "";
+      const target = formatTargetBersih(iCard.querySelector(".f-ind-target")?.value.trim() || "");
       const outCards = [...iCard.querySelectorAll(".output-item-card")];
       const totalOut = outCards.length;
       const outputList = [];
 
       outCards.forEach((oCard, oIdx) => {
         const uraian = oCard.querySelector(".o-uraian")?.value.trim() || "";
-        const targetJumlah = oCard.querySelector(".o-jumlah")?.value.trim() || "-";
+        const targetJumlah = formatTargetBersih(oCard.querySelector(".o-jumlah")?.value.trim() || "") || "-";
         const targetPersen = oCard.querySelector(".o-persen")?.value.trim() || "100%";
         const satuanVolume = oCard.querySelector(".o-satuan")?.value.trim() || "Laporan";
         const anggaran = Number(oCard.querySelector(".o-anggaran")?.value || 0);
@@ -1265,7 +1264,7 @@ function renderPerjanjianKinerja(data) {
       const rowClasses = [];
       if (idx > 0) rowClasses.push("ind-sub-row");
       if (idx < inds.length - 1) rowClasses.push("ind-has-next");
-      const targetL1Text = formatTargetLampiran1Teks(ind.target);
+      const targetBersih = formatTargetBersih(ind.target);
 
       lampiranRowsHtml += `
         <tr class="${rowClasses.join(" ")}">
@@ -1277,7 +1276,7 @@ function renderPerjanjianKinerja(data) {
               <span class="ind-inline-text">${cleanIndikator}</span>
             </div>
           </td>
-          <td class="col-tgt" style="text-align:center;">${targetL1Text}</td>
+          <td class="col-tgt" style="text-align:center;">${targetBersih}</td>
         </tr>
       `;
     });
@@ -1390,86 +1389,72 @@ function renderPerjanjianKinerja(data) {
 
   // ==========================================
   // LEMBAR KETIGA (LAMPIRAN II - LANDSCAPE)
-  // POLA: NAMA KEGIATAN -> SASARAN KEGIATAN -> INDIKATOR KINERJA -> OUTPUT INDIKATOR KINERJA
-  // NOMOR OUTPUT: "-" JIKA 1, ATAU "1.", "2.", DST. JIKA > 1 PER INDIKATOR
+  // - Nama Kegiatan cukup 1x (rowspan seluruh baris)
+  // - Sasaran Kegiatan & Indikator Kinerja berurutan per baris
+  // - Output Indikator Kinerja: "-" jika 1, atau "1.", "2.", dst. jika > 1 per indikator
+  // - Target bersih tanpa "Target :"
   // ==========================================
-  const lampiran3Blocks = [];
-  let mainRowCounter = 0;
+  const lampiran3Entries = [];
+  let indSeq = 0;
 
   (data.sasaranList || []).forEach(sObj => {
-    const namaKeg = String(sObj.namaKegiatan || "").trim()
-      || data.unitKegiatanLabel || data.subbag || data.bagian || data.eselon2 || data.eselon1 || "-";
     const sasaranTeks = String(sObj.sasaran || "").replace(/^\s*\d+[\.\)]\s*/, "").trim() || "-";
     const inds = Array.isArray(sObj.indikatorList) && sObj.indikatorList.length ? sObj.indikatorList : [{}];
 
     inds.forEach(indObj => {
-      mainRowCounter += 1;
+      indSeq += 1;
       const indTeks = String(indObj.indikator || "").replace(/^\s*(?:\d+[\.\)]|-)\s*/, "").trim() || "-";
       const outs = Array.isArray(indObj.outputList) && indObj.outputList.length
         ? indObj.outputList
         : [{ uraian: "-", targetJumlah: "-", targetPersen: "100%", satuanVolume: "Laporan", anggaran: 0 }];
       const totalOut = outs.length;
 
-      const outRowsHtml = outs.map((o, oIdx) => {
+      outs.forEach((o, oIdx) => {
         const cleanOut = String(o.uraian || "-").replace(/^\s*(?:\d+[\.\)]|-)\s*/, "").trim();
         const markerOut = formatNomorOutput(totalOut, oIdx);
-        const jmlTampil = o.targetJumlah || "-";
+        const jmlTampil = formatTargetBersih(o.targetJumlah) || "-";
         const persenTampil = formatPersenTeks(o.targetPersen) || "100%";
         const satuanTampil = o.satuanVolume || "Laporan";
 
-        return `
-          <tr>
-            <td class="col-sub-wrap">
-              <table class="sub-no-table">
-                <tbody>
-                  <tr>
-                    <td class="col-sub-no">${markerOut}</td>
-                    <td class="col-sub-teks">${cleanOut}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </td>
-            <td style="text-align:center;">${jmlTampil}</td>
-            <td style="text-align:center;">${persenTampil}</td>
-            <td style="text-align:center;">${satuanTampil}</td>
-            <td class="col-rp" style="white-space:nowrap;">${formatRpDash(o.anggaran)}</td>
-          </tr>
-        `;
+        lampiran3Entries.push({
+          indSeq,
+          sasaranTeks,
+          indTeks,
+          markerOut,
+          cleanOut,
+          jmlTampil,
+          persenTampil,
+          satuanTampil,
+          anggaranRp: formatRpDash(o.anggaran)
+        });
       });
-
-      const firstOut = outRowsHtml[0] || "";
-      const restOuts = outRowsHtml.slice(1);
-
-      lampiran3Blocks.push(`
-        <tr>
-          <td rowspan="${outRowsHtml.length}" style="text-align:center;">${mainRowCounter}.</td>
-          <td rowspan="${outRowsHtml.length}">${namaKeg}</td>
-          <td rowspan="${outRowsHtml.length}" class="col-sub-wrap">
-            <table class="sub-no-table">
-              <tbody>
-                <tr>
-                  <td class="col-sub-no">${mainRowCounter}.</td>
-                  <td class="col-sub-teks">${sasaranTeks}</td>
-                </tr>
-              </tbody>
-            </table>
-          </td>
-          <td rowspan="${outRowsHtml.length}" class="col-sub-wrap">
-            <table class="sub-no-table">
-              <tbody>
-                <tr>
-                  <td class="col-sub-no">${mainRowCounter}.</td>
-                  <td class="col-sub-teks">${indTeks}</td>
-                </tr>
-              </tbody>
-            </table>
-          </td>
-          ${firstOut.replace(/^<tr>/, "").replace(/<\/tr>$/, "")}
-        </tr>
-        ${restOuts.join("")}
-      `);
     });
   });
+
+  const namaKegiatanTunggalL3 = String(
+    (data.sasaranList || []).find(s => String(s.namaKegiatan || "").trim())?.namaKegiatan
+    || data.unitKegiatanLabel
+    || data.subbag
+    || data.bagian
+    || data.eselon2
+    || data.eselon1
+    || "-"
+  ).trim();
+
+  const totalL3Rows = lampiran3Entries.length;
+  const lampiran3RowsHtml = lampiran3Entries.map((row, idx) => `
+    <tr>
+      ${idx === 0 ? `<td rowspan="${totalL3Rows}" style="text-align:center;">1.</td>` : ""}
+      ${idx === 0 ? `<td rowspan="${totalL3Rows}">${namaKegiatanTunggalL3}</td>` : ""}
+      <td>${row.indSeq}. ${row.sasaranTeks}</td>
+      <td>${row.indSeq}. ${row.indTeks}</td>
+      <td>${row.markerOut} ${row.cleanOut}</td>
+      <td style="text-align:center;">${row.jmlTampil}</td>
+      <td style="text-align:center;">${row.persenTampil}</td>
+      <td style="text-align:center;">${row.satuanTampil}</td>
+      <td class="col-rp" style="white-space:nowrap;">${row.anggaranRp}</td>
+    </tr>
+  `).join("");
 
   const lembaran3Html = `
     <div id="lembaran3" class="lembaran lembaran-landscape">
@@ -1510,7 +1495,7 @@ function renderPerjanjianKinerja(data) {
           </tr>
         </thead>
         <tbody>
-          ${lampiran3Blocks.join("") || `<tr><td colspan="9" style="text-align:center;">Belum ada rincian kegiatan, sasaran, indikator, dan output</td></tr>`}
+          ${lampiran3RowsHtml || `<tr><td colspan="9" style="text-align:center;">Belum ada rincian kegiatan, sasaran, indikator, dan output</td></tr>`}
         </tbody>
       </table>
 
