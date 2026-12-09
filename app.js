@@ -374,7 +374,7 @@ document.getElementById("loginForm").addEventListener("submit", async e => { awa
   const pass = document.getElementById("loginPassword").value;
   const errEl = document.getElementById("loginError");
 
-  const found = usersList.find(u => u.username.trim().toLowerCase() === uname && u.password === pass);
+  const found = usersList.find(u => u.username.trim().toLowerCase() === uname && String(u.password||"").trim() === pass.trim());
   if (!found) {
     errEl.textContent = "Username atau password tidak sesuai.";
     errEl.style.color = "";
