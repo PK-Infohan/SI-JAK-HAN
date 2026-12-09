@@ -3,7 +3,7 @@ const DB_PEJABAT_STORAGE_KEY = "db_pejabat_pk_kemhan_v2";
 const USERS_STORAGE_KEY = "users_pk_kemhan_v1";
 const SESSION_STORAGE_KEY = "session_pk_kemhan_v1";
 const GAS_URL_STORAGE_KEY = "arsip_pk_gas_url_v1";
-const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbwPVMz7Mh4Nrt3iIipAtO1Z-Fjj-94SS9ry9-Mk8fEXyhQVsb0tAFNk-vg4-5V_CYS3/exec";
+const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzAgJe1Pm2JMzvoNlq9_2t3UNRAeBFUZi6WAabiT-hD3HSSawU_iQ-hrVQR5wu9Eai_/exec";
 const MASKED_PASS_PLACEHOLDER = "••••••••••••";
 
 // ==========================================
