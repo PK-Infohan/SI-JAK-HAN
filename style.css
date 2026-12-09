@@ -849,3 +849,14 @@ body.printing-nominatif-only #daftarNominatifSection {
   margin: 0 !important;
   background: #fff !important;
 }
+/* Penerapan print Siap-Gas-Han */
+@media print{
+ @page{margin:10mm}
+ .lembaran{min-height:0 !important;height:auto !important;overflow:hidden}
+ table{width:100% !important;table-layout:fixed}
+ thead{display:table-header-group}
+ th,td{font-size:10.5pt;padding:2px 4px;line-height:1.15}
+ .ttd-nama{font-weight:normal !important}
+ .ttd-space{height:72px !important}
+ .page-number-top{display:block !important;color:#000 !important;margin-top:0;margin-bottom:54px}
+}
