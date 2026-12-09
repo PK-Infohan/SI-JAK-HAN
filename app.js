@@ -195,7 +195,7 @@ const DEFAULT_USERS = [
 ];
 
 function getGasUrl() {
-  return localStorage.getItem(GAS_URL_STORAGE_KEY) || DEFAULT_GAS_URL;
+  return DEFAULT_GAS_URL;
 }
 
 function normalizeRoleValue(rawRole) {
