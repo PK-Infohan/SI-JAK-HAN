@@ -860,3 +860,4 @@ body.printing-nominatif-only #daftarNominatifSection {
  .ttd-space{height:72px !important}
  .page-number-top{display:block !important;color:#000 !important;margin-top:0;margin-bottom:54px}
 }
+@media print{@page{size:A4;margin:10mm}}
