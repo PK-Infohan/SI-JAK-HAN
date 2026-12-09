@@ -856,7 +856,7 @@ function createOutputRow(outObj = {
       </div>
       <div>
         <label style="margin-top:0;">Jumlah Anggaran Rp (Lampiran I &amp; II)</label>
-        <input type="number" class="o-anggaran" min="0" placeholder="0" value="${outObj.anggaran || ""}" />
+        <input type="text" inputmode="numeric" class="o-anggaran" placeholder="0" value="${outObj.anggaran ? Number(outObj.anggaran).toLocaleString("id-ID") : ""}" oninput="this.value=this.value.replace(/[^0-9]/g,'').replace(/\B(?=(\d{3})+(?!\d))/g,'.')" />
       </div>
     </div>
   `;
@@ -1036,7 +1036,7 @@ function syncRingkasanKegiatanTableFromSasaran() {
           targetJumlah: formatTargetBersih(oCard.querySelector(".o-jumlah")?.value.trim() || "") || "-",
           targetPersen: oCard.querySelector(".o-persen")?.value.trim() || "100%",
           satuanVolume: oCard.querySelector(".o-satuan")?.value.trim() || "Laporan",
-          anggaran: Number(oCard.querySelector(".o-anggaran")?.value || 0)
+          anggaran: Number(String(oCard.querySelector(".o-anggaran")?.value || "0").replace(/[^0-9]/g,""))
         });
       });
     });
@@ -1108,7 +1108,7 @@ function collectFormData() {
         const targetJumlah = formatTargetBersih(oCard.querySelector(".o-jumlah")?.value.trim() || "") || "-";
         const targetPersen = oCard.querySelector(".o-persen")?.value.trim() || "100%";
         const satuanVolume = oCard.querySelector(".o-satuan")?.value.trim() || "Laporan";
-        const anggaran = Number(oCard.querySelector(".o-anggaran")?.value || 0);
+        const anggaran = Number(String(oCard.querySelector(".o-anggaran")?.value || "0").replace(/[^0-9]/g,""));
 
         if (uraian || anggaran > 0 || (targetJumlah && targetJumlah !== "-")) {
           totalAnggaran += anggaran;
