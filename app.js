@@ -2886,7 +2886,7 @@ document.getElementById("btnTarikArsipGas").addEventListener("click", async () =
   const gasUrl = getGasUrl();
   if (!gasUrl) return alert("Isi URL Google Apps Script terlebih dahulu.");
   try {
-    const res = await fetch(gasUrl + "?action=syncAll");
+    const res = await fetch(gasUrl + "?action=syncAll&t=" + Date.now());
     const json = await res.json();
     if (json.status === "ok") {
       if (Array.isArray(json.arsip)) {
@@ -2927,7 +2927,7 @@ async function syncFromCloudOnLoad() {
   const gasUrl = getGasUrl();
   if (!gasUrl) return;
   try {
-    const res = await fetch(gasUrl + "?action=syncAll");
+    const res = await fetch(gasUrl + "?action=syncAll&t=" + Date.now());
     const json = await res.json();
     if (json.status === "ok") {
       if (Array.isArray(json.users) && json.users.length) {
