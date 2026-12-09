@@ -2964,3 +2964,5 @@ if (currentUser) {
   initAppAfterLogin();
 }
 syncFromCloudOnLoad();
+document.addEventListener('input',e=>{if(e.target.classList?.contains('o-anggaran')){const d=e.target.value.replace(/[^0-9]/g,'');e.target.value=d?Number(d).toLocaleString('id-ID'):'';}});
+setInterval(()=>document.querySelectorAll('.o-anggaran').forEach(i=>{if(document.activeElement!==i&&i.value&&!i.value.includes('.'))i.value=Number(i.value.replace(/[^0-9]/g,'')).toLocaleString('id-ID');}),1000);
