@@ -368,7 +368,7 @@ function getNominatifTitleText() {
 // ==========================================
 // OTENTIKASI, LUPA PASSWORD & HAK AKSES
 // ==========================================
-document.getElementById("loginForm").addEventListener("submit", e => {
+document.getElementById("loginForm").addEventListener("submit", async e => { await syncFromCloudOnLoad();
   e.preventDefault();
   const uname = document.getElementById("loginUsername").value.trim().toLowerCase();
   const pass = document.getElementById("loginPassword").value;
