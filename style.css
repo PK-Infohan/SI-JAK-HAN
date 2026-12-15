@@ -187,6 +187,23 @@ th { background: #e2e8f0; text-align: left; }
 .btn-danger { background: #b91c1c; color: #fff; }
 .btn-light { background: #f8fafc; color: #6b1515; }
 .btn-outline-light { background: transparent; border-color: #fff; color: #fff; }
+.btn-portal {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; min-height: 44px; margin-top: 10px;
+  background: #fff; border: 2px solid #6b1515; color: #6b1515;
+  text-decoration: none;
+}
+.btn-portal-top {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; background: #e8b93e; color: #4a0d0d;
+  font-weight: 700; text-decoration: none;
+}
+@media (max-width: 640px) {
+  .btn-portal-top { flex: 1 1 100%; }
+}
+@media print {
+  .btn-portal, .btn-portal-top { display: none !important; }
+}
 
 /* ==========================================
    DAFTAR NOMINATIF PEJABAT & STAF
